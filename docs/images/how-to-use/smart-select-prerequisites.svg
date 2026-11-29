@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 50" width="390" height="50">
+  <g transform="translate(16, 8)">
+    <!-- Toggle Switch (Off state) -->
+    <g transform="translate(0, 3)">
+      <rect width="34" height="18" rx="9" ry="9" fill="#E4ECE7" stroke="#8DA89B" stroke-width="1" />
+      <circle cx="9" cy="9" r="7" fill="#FFFFFF" stroke="#8DA89B" stroke-width="1" />
+    </g>
+
+    <!-- Label: Consider pre-requisites -->
+    <text x="42" y="17" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#3D5A4E">Consider pre-requisites</text>
+  </g>
+</svg>

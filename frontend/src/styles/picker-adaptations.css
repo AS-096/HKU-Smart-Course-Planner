@@ -1,0 +1,209 @@
+@supports not (backdrop-filter: blur(1px)) {
+
+  .subclass-picker,
+  .picker-wizard {
+    background: var(--surface);
+    border-color: var(--surface-border);
+  }
+
+  .subclass-picker .subclass-options {
+    background: var(--surface-muted);
+  }
+
+  .subclass-picker .subclass-option:not(.course-option-unoffered):not(.subclass-option-other) {
+    background: #fff;
+  }
+
+  .subclass-picker .subclass-option.subclass-option-other {
+    background: #f5f5f5;
+  }
+
+  .subclass-picker .subclass-option.subclass-option-clash:not(.course-option-unoffered) {
+    border-color: rgba(178, 42, 36, 0.5);
+    background: #ffe4e1;
+  }
+
+}
+
+@media (prefers-reduced-transparency: reduce) {
+
+  .picker-icon-toggle {
+    background: #e8f2eb;
+  }
+
+  .subclass-picker,
+  .picker-wizard {
+    background: var(--surface);
+    border-color: var(--surface-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .subclass-picker .subclass-options {
+    background: var(--surface-muted);
+  }
+
+  .subclass-picker .subclass-option:not(.course-option-unoffered):not(.subclass-option-other) {
+    background: #fff;
+  }
+
+  .subclass-picker .subclass-option.subclass-option-other {
+    background: #f5f5f5;
+  }
+
+  .subclass-picker .subclass-option.subclass-option-clash:not(.course-option-unoffered) {
+    border-color: rgba(178, 42, 36, 0.5);
+    background: #ffe4e1;
+  }
+
+}
+
+/* Bound the picker panels once the layout stacks into a single column. */
+@media (max-width: 1100px) {
+
+  .picker-column {
+    min-height: initial;
+  }
+
+  .picker-panel {
+    min-height: 34rem;
+  }
+
+  .picker-column .course-wishlist {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .picker-column .course-picker .subclass-options,
+  .picker-column .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-options {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .subclass-picker-heading {
+    align-items: center;
+  }
+
+  .subclass-picker:not(.course-wishlist) {
+    padding: 0.85rem 1rem 1rem;
+  }
+
+  .picker-wizard {
+    padding: 1rem;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .course-option-content {
+    gap: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option .offering-tags {
+    display: none;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option-label {
+    grid-column: 1;
+    gap: 0.8rem;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option > .subclass-preview-button {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 2.6rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    gap: 0.1rem;
+    padding: 0.15rem;
+    border: 1px solid transparent;
+    border-radius: 0.7rem;
+    background: var(--surface);
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-preview-button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-preview-button span {
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option > .subclass-preview-button.subclass-preview-semester-1 {
+    border: 1px solid var(--semester-1-border);
+    background: var(--semester-1-background);
+    color: var(--semester-1-text);
+    box-shadow: 0 0 0 1px var(--semester-1-border);
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option > .subclass-preview-button.subclass-preview-semester-2 {
+    border: 1px solid var(--semester-2-border);
+    background: var(--semester-2-background);
+    color: var(--semester-2-text);
+    box-shadow: 0 0 0 1px var(--semester-2-border);
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option > .subclass-preview-button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 4px rgba(20, 54, 43, 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option > .subclass-preview-button {
+      transition: none;
+    }
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-preview-button[aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-preview-button:focus-visible {
+    outline: 3px solid #79b8e2;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 600px) {
+  .wishlist-row-actions .offering-tags {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .wishlist-row-actions .offering-tag {
+    box-sizing: border-box;
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .wishlist-row-actions .wishlist-lock-toggle,
+  .wishlist-row-actions .wishlist-drag-handle {
+    width: 2.2rem;
+  }
+
+  .wishlist-row-selection .wishlist-lock-toggle {
+    width: 1.7rem;
+  }
+}

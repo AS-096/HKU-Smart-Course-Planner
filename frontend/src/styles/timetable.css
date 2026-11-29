@@ -1,0 +1,1143 @@
+/* Timetable grid and course blocks. */
+.timetable-section {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  --timetable-slot-height: 34px;
+  --timetable-header-height: 34px;
+  flex-direction: column;
+  border: 1px solid var(--surface-border);
+  border-radius: 18px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.timetable-scroll-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(29 * var(--timetable-slot-height) + var(--timetable-header-height));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: rgba(39, 105, 70, 0.48) rgba(255, 255, 255, 0.16);
+  scrollbar-width: thin;
+}
+
+.timetable-scroll-container::-webkit-scrollbar {
+  height: 0.7rem;
+}
+
+.timetable-scroll-container::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.timetable-scroll-container::-webkit-scrollbar-thumb {
+  min-width: 2rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(39, 105, 70, 0.46)) padding-box;
+}
+
+.timetable-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(39, 105, 70, 0.62)) padding-box;
+}
+
+.timetable-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  box-sizing: border-box;
+  /* Keep the pill from shifting as its label changes between export states. */
+  width: 12rem;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--action-border);
+  border-radius: 999px;
+  background: var(--action-background);
+  color: var(--brand-color);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.timetable-export-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(20, 54, 43, 0.25);
+}
+
+.timetable-export-button-compact {
+  width: 2rem;
+  min-height: 0;
+  height: 2rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border-color: var(--action-border);
+  border-radius: 50%;
+  background: var(--action-background);
+  color: var(--brand-color);
+}
+
+.timetable-export-button-compact:hover:not(:disabled):not(.timetable-export-downloaded):not(.timetable-export-error) {
+  border-color: #8dbb70;
+  background: var(--action-hover);
+  color: var(--brand-color);
+}
+
+.timetable-export-button:hover:not(:disabled):not(.timetable-export-downloaded):not(.timetable-export-error) {
+  background: var(--action-hover);
+}
+
+.timetable-export-button.timetable-export-downloaded {
+  border-color: rgba(96, 165, 120, 0.5);
+  background: #e4f5e9;
+  color: #14532d;
+}
+
+.timetable-export-button.timetable-export-error {
+  border-color: rgba(190, 87, 76, 0.4);
+  background: #fff0ee;
+  color: #922f27;
+}
+
+.timetable-export-button:focus-visible {
+  outline: 3px solid #83c994;
+  outline-offset: 2px;
+}
+
+.timetable-export-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.timetable-export-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.timetable-export-button-compact svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@keyframes course-block-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes course-block-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* Hover previews: the same block, ghosted, so they read as a trial placement. */
+.course-block.course-block-preview {
+  z-index: 2;
+  border-style: dashed;
+  border-color: var(--action-preview-border);
+  background: var(--action-preview-background);
+  box-shadow: 0 6px 16px rgba(35, 84, 59, 0.18);
+  pointer-events: none;
+}
+
+/* All schedule conflicts share the same translucent red treatment. */
+.course-block.course-block-clash {
+  border-style: dotted;
+  border-color: rgba(178, 42, 36, 0.72);
+  background: rgba(255, 232, 230, 0.58);
+  box-shadow: 0 4px 12px rgba(150, 36, 32, 0.12);
+  color: #8f2a24;
+}
+
+.course-block.course-block-clash .course-block-time,
+.course-block.course-block-clash .course-block-venue {
+  color: #a83b34;
+}
+
+.course-block-entering {
+  animation: course-block-fade-in 200ms ease;
+}
+
+.course-block-exiting {
+  animation: course-block-fade-out 200ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-block-entering,
+  .course-block-exiting {
+    animation: none;
+  }
+
+  .slot-cell,
+  .slot-cell-hint {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+
+  .timetable-section {
+    background: var(--surface);
+    border-color: var(--surface-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .timetable-header {
+    background: #dcfce7;
+    border-color: #b7e4c7;
+  }
+
+  .time-header,
+  .day-header,
+  .time-cell,
+  .slot-cell {
+    border-color: #b7e4c7;
+  }
+
+  .time-cell,
+  .slot-cell,
+  .slot-cell:nth-child(odd) {
+    background: #edf9f0;
+  }
+
+}
+
+.timetable-header,
+.timetable-grid {
+  /* Keep a fixed time column and share the remaining width across weekdays. */
+  display: grid;
+  min-width: 722px;
+  grid-template-columns: 72px repeat(5, minmax(130px, 1fr));
+}
+
+.timetable-grid {
+  grid-auto-rows: var(--timetable-slot-height);
+}
+
+.timetable-export-footer {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.65rem;
+  z-index: 3;
+  display: flex;
+  pointer-events: none;
+}
+
+.timetable-export-footer .timetable-export-button {
+  pointer-events: auto;
+}
+
+.timetable-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: transparent;
+  border-bottom: 1px solid rgba(28, 75, 48, 0.28);
+}
+
+.timetable-header.timetable-header-semester-1 {
+  background: var(--semester-1-background);
+  border-bottom-color: var(--semester-1-border);
+}
+
+.timetable-header.timetable-header-semester-2 {
+  background: var(--semester-2-background);
+  border-bottom-color: var(--semester-2-border);
+}
+
+.timetable-header-semester-1 .time-header,
+.timetable-header-semester-1 .day-header {
+  color: var(--semester-1-text);
+}
+
+.timetable-header-semester-2 .time-header,
+.timetable-header-semester-2 .day-header {
+  color: var(--semester-2-text);
+}
+
+.time-header,
+.day-header,
+.time-cell,
+.slot-cell {
+  border-right: 1px solid rgba(28, 75, 48, 0.22);
+  border-bottom: 1px solid rgba(28, 75, 48, 0.22);
+  padding: 0.45rem 0.5rem;
+  min-height: 26px;
+}
+
+.time-header,
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-align: center;
+  color: #14532d;
+}
+
+.time-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #174c30;
+  min-height: 22px;
+}
+
+.slot-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  min-height: 26px;
+  cursor: pointer;
+  transition:
+    background-color 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-radius 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    outline-color 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.slot-cell:nth-child(odd) {
+  background: transparent;
+}
+
+.slot-cell:hover,
+.slot-cell:focus-visible {
+  border-radius: 4px;
+  border-color: transparent;
+  background: rgba(192, 230, 202, 0.42);
+  outline: 1px solid #43885f;
+  outline-offset: -1px;
+}
+
+.slot-cell-hint {
+  color: #2f7650;
+  font-size: 1.1rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.slot-cell:hover .slot-cell-hint,
+.slot-cell:focus-visible .slot-cell-hint {
+  opacity: 0.8;
+}
+
+.course-block {
+  z-index: 1;
+  display: flex;
+  container-type: size;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  overflow: hidden;
+  margin: 2px 3px 2px 2px;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--action-border);
+  border-radius: 9px;
+  background: var(--action-background);
+  color: var(--brand-color);
+  font-size: 0.82rem;
+}
+
+.course-block-unavailable {
+  z-index: 0;
+  border-color: #858e94;
+  background: #e4e7e9;
+  color: #424a4f;
+  cursor: pointer;
+}
+
+.course-block-unavailable .course-block-time,
+.course-block-unavailable .course-block-venue {
+  color: #555f65;
+}
+
+.course-block-unavailable:hover,
+.course-block-unavailable:focus-visible {
+  border-color: #626d74;
+  box-shadow: 0 3px 10px rgba(48, 57, 62, 0.2);
+  outline: 2px solid #626d74;
+  outline-offset: 1px;
+}
+
+.course-block-name {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-block-time {
+  color: var(--brand-color);
+  font-size: 0.75rem;
+}
+
+.course-block-venue {
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: -0.05rem;
+  color: var(--brand-color);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-block-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(90vh, 44rem);
+  padding: 0;
+  overflow: auto;
+}
+
+.time-block-dialog::backdrop {
+  background: var(--modal-backdrop);
+}
+
+.time-block-dialog-form {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.4rem;
+}
+
+.time-block-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.time-block-dialog-heading h2 {
+  margin: 0;
+  color: #174c30;
+  font-size: 1.25rem;
+}
+
+.time-block-dialog-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.time-block-close {
+  flex: 0 0 2rem;
+}
+
+.time-block-dialog-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: -0.4rem;
+}
+
+.time-block-dialog-fields label {
+  display: grid;
+  gap: 0.35rem;
+  color: #435b4a;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.time-block-name-field {
+  grid-column: 1 / -1;
+}
+
+.time-block-choice,
+.time-block-time-picker {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.time-block-choice {
+  grid-column: 1 / -1;
+}
+
+.time-block-weekday-choice {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.time-block-calendar-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: #526257;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.time-block-time-range {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.time-block-clock-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: #526257;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.time-block-range-separator {
+  color: #526257;
+  font-weight: 700;
+}
+
+.time-block-field-label {
+  color: #435b4a;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.time-block-segmented {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.time-block-segmented button {
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 7px;
+  background: #fff;
+  color: #435b4a;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.time-block-segmented button:active:not(:disabled),
+.time-block-dialog-actions button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(20, 54, 43, 0.25);
+}
+
+.time-block-segmented button[aria-pressed="true"] {
+  border-color: var(--choice-selected-border);
+  background: var(--choice-selected-background);
+  color: var(--choice-selected-text);
+}
+
+.time-block-semester-toggle {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.time-block-semester-toggle button:first-child[aria-pressed="true"] {
+  border-color: var(--semester-1-border);
+  background: var(--semester-1-background);
+  color: var(--semester-1-text);
+}
+
+.time-block-semester-toggle button:last-child[aria-pressed="true"] {
+  border-color: var(--semester-2-border);
+  background: var(--semester-2-background);
+  color: var(--semester-2-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .time-block-weekday-choice .time-block-segmented button:hover {
+    border-color: var(--choice-hover-border);
+    background: var(--choice-hover-background);
+  }
+
+  .time-block-weekday-choice .time-block-segmented button[aria-pressed="true"]:hover {
+    border-color: var(--choice-selected-border);
+    background: var(--choice-selected-hover-background);
+    color: var(--choice-selected-text);
+  }
+
+  .time-block-semester-toggle button:first-child:hover {
+    border-color: #b7a3d8;
+    background: #e4d9f0;
+    color: var(--semester-1-text);
+  }
+
+  .time-block-semester-toggle button:last-child:hover {
+    border-color: #7dbbc8;
+    background: #b6dfe8;
+    color: var(--semester-2-text);
+  }
+}
+
+.time-block-time-selects {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.time-block-time-selects label {
+  flex: 1 1 0;
+}
+
+.time-block-time-selects select {
+  text-align: center;
+}
+
+.time-block-time-separator {
+  color: #526257;
+  font-weight: 700;
+}
+
+.time-block-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.time-block-dialog-fields input,
+.time-block-dialog-fields select,
+.time-block-dialog-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid rgba(91, 137, 111, 0.45);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-color);
+  font: inherit;
+}
+
+.time-block-dialog-fields .time-block-time-selects select {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.82rem;
+}
+
+.time-block-description {
+  grid-column: 1 / -1;
+}
+
+.time-block-dialog-fields .time-block-export-choice {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: -0.3rem;
+  cursor: pointer;
+}
+
+.time-block-dialog-fields .time-block-export-choice .smart-select-switch-input {
+  min-height: 1.25rem;
+}
+
+.time-block-dialog-fields textarea {
+  resize: vertical;
+}
+
+.time-block-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.time-block-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: auto;
+  height: 2.45rem;
+  min-height: 2.45rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--action-border);
+  border-radius: 999px;
+  background: var(--action-background);
+  color: var(--brand-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .time-block-dialog-actions .time-block-save:hover {
+    background: var(--action-hover);
+  }
+
+  .time-block-dialog-actions .time-block-delete:hover {
+    border-color: #ad5e56;
+    background: #ffe2df;
+    color: #922f27;
+  }
+}
+
+.time-block-dialog-actions svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.time-block-dialog-actions .time-block-delete {
+  margin-right: auto;
+  border-color: #c17a73;
+  background: #fff2f0;
+  color: #922f27;
+}
+
+.time-block-dialog-error {
+  margin: 0;
+  color: #922f27;
+  font-weight: 600;
+}
+
+.time-block-dialog-notice,
+.time-block-status {
+  margin: 0;
+  color: #526257;
+  font-size: 0.85rem;
+}
+
+.time-block-status {
+  padding: 0.55rem 0.8rem;
+}
+
+@media (max-width: 480px) {
+  .time-block-dialog-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .time-block-dialog-form {
+    padding: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timetable-export-button,
+  .panel-close-button,
+  .time-block-segmented button,
+  .time-block-dialog-actions button {
+    transition: none;
+  }
+}
+
+@container (max-height: 36px) {
+  .course-block-time,
+  .course-block-venue {
+    display: none;
+  }
+}
+
+@container (max-height: 44px) {
+  .course-block-venue {
+    display: none;
+  }
+}
+
+
+@media (min-width: 601px) {
+  .timetable-section {
+    min-height: 500px;
+    max-height: max(500px, min(calc(29 * 34px + 2.5rem), calc(100vh - 100px)));
+  }
+
+  .timetable-section {
+    --timetable-slot-height: clamp(16px, calc((100vh - 135px) / 29), 34px);
+  }
+
+  .time-cell,
+  .slot-cell {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .time-header,
+  .day-header {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .course-block {
+    gap: 0;
+    margin: 1px 2px 2px 1px;
+    padding: 0 0.35rem;
+  }
+}
+
+.picker-icon-toggle.floating-timetable-toggle {
+  width: 3rem;
+  height: 3rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  max-width: 3rem;
+  max-height: 3rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  z-index: 2147483647;
+  view-transition-name: floating-timetable-toggle;
+}
+
+::view-transition-group(floating-timetable-toggle) {
+  z-index: 2147483647;
+}
+
+@media (max-width: 600px) {
+
+  /* Fit the full week inside the panel on narrow screens. */
+  .timetable-header,
+  .timetable-grid {
+    grid-template-columns: 28px repeat(5, minmax(0, 1fr));
+    min-width: 0;
+  }
+}
+
+    .floating-timetable-preview {
+      --floating-preview-radius: 16px;
+      position: fixed;
+      top: 0.5rem;
+      right: 0.5rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      width: min(230px, calc(100vw - 1rem));
+      height: min(284px, calc(100dvh - 1rem));
+      max-width: calc(100vw - 8px);
+      max-height: calc(100dvh - 8px);
+      border: 1px solid var(--action-border);
+      border-radius: var(--floating-preview-radius);
+      background: var(--surface);
+      box-shadow: 0 8px 26px rgba(20, 54, 43, 0.22);
+    }
+
+    .floating-timetable-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid var(--surface-border);
+      border-radius: calc(var(--floating-preview-radius) - 1px) calc(var(--floating-preview-radius) - 1px) 0 0;
+      background: var(--surface-muted);
+      color: var(--brand-color);
+    }
+
+    .floating-timetable-title {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+      gap: 0.05rem;
+    }
+
+    .floating-timetable-title span {
+      color: #526257;
+      font-size: 0.53rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .floating-timetable-title strong {
+      overflow: hidden;
+      font-size: 0.7rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .floating-timetable-add-block,
+    .floating-timetable-semester {
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 2rem;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--surface-border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--brand-color);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .floating-timetable-add-block {
+      border-color: var(--action-border);
+      background: var(--action-background);
+    }
+
+    .floating-timetable-add-block svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+
+    .floating-timetable-heading {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .floating-timetable-heading:active {
+      cursor: grabbing;
+    }
+
+    .floating-timetable-semester {
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 2rem;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .floating-timetable-semester-1 {
+      border-color: var(--semester-1-border);
+      background: var(--semester-1-background);
+      color: var(--semester-1-text);
+    }
+
+    .floating-timetable-semester-2 {
+      border-color: var(--semester-2-border);
+      background: var(--semester-2-background);
+      color: var(--semester-2-text);
+    }
+
+    .floating-timetable-content {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 0 0 calc(var(--floating-preview-radius) - 1px) calc(var(--floating-preview-radius) - 1px);
+    }
+
+    .floating-timetable-content .timetable-section {
+      height: 100%;
+      min-height: 0;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .floating-timetable-content .timetable-scroll-container {
+      display: flex;
+      flex-direction: column;
+      max-height: none;
+      overflow: hidden;
+    }
+
+    .floating-timetable-content .timetable-header,
+    .floating-timetable-content .timetable-grid {
+      grid-template-columns: 21px repeat(5, minmax(0, 1fr));
+      min-width: 0;
+    }
+
+    .floating-timetable-content .timetable-grid {
+      flex: 1;
+      min-height: 0;
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    .floating-timetable-content .time-header,
+    .floating-timetable-content .day-header,
+    .floating-timetable-content .time-cell,
+    .floating-timetable-content .slot-cell {
+      min-height: 0;
+      padding: 0;
+      font-size: 0.4rem;
+    }
+
+    .floating-timetable-content .slot-cell {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .floating-timetable-content .course-block {
+      padding: 0;
+      border-radius: 2px;
+    }
+
+    .floating-timetable-content .course-block-name {
+      font-size: 0.38rem;
+    }
+
+    .floating-timetable-content .course-block-time,
+    .floating-timetable-content .course-block-venue {
+      display: none;
+    }
+
+    .floating-timetable-resize {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      z-index: 5;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--brand-color);
+      cursor: nwse-resize;
+      touch-action: none;
+    }
+
+    .floating-timetable-resize svg {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 48px;
+      height: 48px;
+      overflow: visible;
+    }
+
+    .floating-timetable-add-block:focus-visible,
+    .floating-timetable-close:focus-visible,
+    .floating-timetable-semester:focus-visible,
+    .floating-timetable-resize:focus-visible {
+      outline: 3px solid #79b8e2;
+      outline-offset: 2px;
+    }
+
+    .picker-icon-toggle.floating-timetable-toggle {
+      position: fixed;
+      right: 0.75rem;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      z-index: 51;
+      display: grid;
+      width: 3rem;
+      height: 3rem;
+      min-height: 3rem;
+      place-items: center;
+      border-radius: 50%;
+      --floating-timetable-toggle-background: var(--surface);
+      background: var(--floating-timetable-toggle-background);
+      cursor: pointer;
+    }
+
+    .floating-timetable-toggle[aria-pressed="true"] {
+      --floating-timetable-toggle-background: var(--action-background);
+      background: var(--floating-timetable-toggle-background);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .floating-timetable-toggle:hover {
+        --floating-timetable-toggle-background: var(--action-hover);
+        border-color: var(--action-border);
+        background: var(--floating-timetable-toggle-background);
+        color: var(--brand-color);
+        box-shadow: 0 1px 3px rgba(20, 83, 45, 0.16);
+      }
+
+      .floating-timetable-toggle[aria-pressed="true"]:hover {
+        box-shadow: inset 0 1px 3px rgba(20, 54, 43, 0.16);
+      }
+    }
+
+    .floating-timetable-toggle svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+
+    .floating-timetable-toggle:focus-visible {
+      outline: 3px solid #79b8e2;
+      outline-offset: 2px;
+    }
+@media (min-width: 1101px) {
+  .floating-timetable-preview,
+  .picker-icon-toggle.floating-timetable-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .timetable-section {
+    --timetable-slot-height: 18px;
+  }
+
+  .timetable-section {
+    --timetable-header-height: 19px;
+  }
+
+  .time-header,
+  .day-header,
+  .time-cell,
+  .slot-cell {
+    padding: 0.08rem 0.02rem;
+    min-height: 18px;
+    font-size: 0.53rem;
+    letter-spacing: -0.04em;
+  }
+
+  .day-header {
+    overflow-wrap: anywhere;
+  }
+
+  .time-header,
+  .time-cell {
+    padding-right: 0;
+    padding-left: 0;
+    font-size: 0.45rem;
+    letter-spacing: -0.055em;
+  }
+
+  .course-block {
+    margin: 0 1px 1px 0;
+    padding: 0.05rem 0.08rem;
+    border-radius: 5px;
+    font-size: 0.6rem;
+    letter-spacing: -0.03em;
+  }
+
+  .course-block-name {
+    font-size: 0.5rem;
+    letter-spacing: -0.04em;
+  }
+
+  .course-block-time,
+  .course-block-venue {
+    font-size: 0.55rem;
+  }
+
+  @container (min-height: 18px) {
+    .course-block-time {
+      display: block;
+    }
+  }
+
+  @container (min-height: 36px) {
+    .course-block-venue {
+      display: block;
+    }
+  }
+}

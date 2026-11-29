@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 395 435" width="395" height="435">
+  <defs>
+    <!-- Drop Shadow for Popover -->
+    <filter id="popover-shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- ==================== COURSE CARD BACKGROUND LAYER ==================== -->
+  <g transform="translate(10, 10)">
+    <!-- Card Container -->
+    <rect x="1" y="1" width="358" height="82" rx="14" ry="14" fill="#FFFFFF" stroke="#D1DDD6" stroke-width="1.5" />
+
+    <!-- Unchecked Checkbox Icon -->
+    <g transform="translate(16, 32)">
+      <rect width="20" height="20" rx="3" ry="3" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.5" />
+    </g>
+
+    <!-- Info Icon "(i)" (Highlighted / Active state) -->
+    <g transform="translate(50, 22)">
+      <circle cx="7" cy="7" r="6.25" fill="#E4ECE7" stroke="#1C585C" stroke-width="1.5" />
+      <circle cx="7" cy="4.25" r="0.9" fill="#1C585C" />
+      <line x1="7" y1="6.5" x2="7" y2="10" stroke="#1C585C" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Course Code Header -->
+    <text x="70" y="34" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#05443B">COMP3251</text>
+
+    <!-- Course Description Subtitle -->
+    <text x="50" y="58" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#4A756E">Algorithm design</text>
+
+    <!-- Compact Pill Badge: S2 -->
+    <g transform="translate(314, 32)">
+      <rect width="28" height="20" rx="10" ry="10" fill="#E0F4F7" stroke="#BAE4EC" stroke-width="1" />
+      <text x="14" y="13.5" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1E6575" text-anchor="middle">S2</text>
+    </g>
+  </g>
+
+  <!-- ==================== POPOVER CARD LAYER (Moved Right) ==================== -->
+  <g transform="translate(68, 48)" filter="url(#popover-shadow)">
+    <!-- Popover White Background Box -->
+    <rect width="310" height="370" rx="10" ry="10" fill="#FFFFFF" stroke="#D1DDD6" stroke-width="1" />
+
+    <!-- Popover Content Group -->
+    <g transform="translate(18, 22)" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif">
+      
+      <!-- Title: COMP3251 -->
+      <text x="0" y="0" font-size="17" font-weight="700" fill="#05443B">COMP3251</text>
+
+      <!-- Subtitle: Algorithm design -->
+      <text x="0" y="20" font-size="13.5" font-weight="400" fill="#4A756E">Algorithm design</text>
+
+      <!-- Offered -->
+      <text x="0" y="48" font-size="13" font-weight="700" fill="#1F3D32">Offered: <tspan font-weight="400" fill="#4A756E">Semester 2</tspan></text>
+
+      <!-- Satisfaction score -->
+      <text x="0" y="70" font-size="13" font-weight="700" fill="#1F3D32">Satisfaction score: <tspan font-weight="400" fill="#4A756E">92.3/100</tspan></text>
+
+      <!-- Prerequisites -->
+      <text x="0" y="92" font-size="13" font-weight="700" fill="#1F3D32">Prerequisites: <tspan font-weight="400" fill="#4A756E">(COMP2118 or COMP2119)</tspan></text>
+
+      <!-- Mutually exclusive with -->
+      <text x="0" y="114" font-size="13" font-weight="700" fill="#1F3D32">Mutually exclusive with: <tspan font-weight="400" fill="#4A756E">COMP3250,</tspan></text>
+      <text x="0" y="132" font-size="13" font-weight="400" fill="#4A756E">COMP3252</text>
+
+      <!-- Description Header -->
+      <text x="0" y="162" font-size="13" font-weight="700" fill="#05443B">Description</text>
+
+      <!-- Description Body (Wrapped text lines) -->
+      <text x="0" y="184" font-size="12.5" font-weight="400" fill="#4A756E">The course introduces various algorithm</text>
+      <text x="0" y="202" font-size="12.5" font-weight="400" fill="#4A756E">design techniques, including divide and</text>
+      <text x="0" y="220" font-size="12.5" font-weight="400" fill="#4A756E">conquer, greedy, and dynamic</text>
+      <text x="0" y="238" font-size="12.5" font-weight="400" fill="#4A756E">programming, and studies selected topics</text>
+      <text x="0" y="256" font-size="12.5" font-weight="400" fill="#4A756E">on graph algorithms. These techniques can</text>
+      <text x="0" y="274" font-size="12.5" font-weight="400" fill="#4A756E">be used to design better algorithms in</text>
+      <text x="0" y="292" font-size="12.5" font-weight="400" fill="#4A756E">various areas of computer science. The</text>
+      <text x="0" y="310" font-size="12.5" font-weight="400" fill="#4A756E">course also gives an overview of NP-</text>
+      <text x="0" y="328" font-size="12.5" font-weight="400" fill="#4A756E">complete problems.</text>
+
+    </g>
+  </g>
+</svg>

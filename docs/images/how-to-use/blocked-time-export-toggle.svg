@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 30" width="280" height="30">
+  <!-- Toggle Switch Option -->
+  <g transform="translate(0, 5)">
+    <!-- Toggle Switch Track -->
+    <rect width="31" height="19" rx="9.5" ry="9.5" fill="#147B39" />
+    <!-- Toggle Switch Knob -->
+    <circle cx="21.5" cy="9.5" r="7.5" fill="#FFFFFF" />
+    
+    <text x="38" y="14" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#374151">Include in timetable image export</text>
+  </g>
+</svg>

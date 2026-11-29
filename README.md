@@ -1,0 +1,288 @@
+# HKU Smart Course Planner
+This planner is forked from group project of PG10 of 26-27 COMP3322 1A.
+
+
+## Build & Run
+
+The frontend is built as a static production bundle and served by Nginx. No backend, database, or `.env` file is required.
+
+```
+docker compose up --build -d
+```
+
+## Stop
+
+```
+docker compose down
+```
+
+For local development, run `npm install` and `npm run dev` in `frontend`. Maintain the static course catalog in `frontend/src/data/courses.json`; timetable offerings and sessions are supplied by the user's Excel import.
+
+# How to Use
+
+## Basic Functions
+
+### Import the Class Timetable
+
+Open the **Settings** tab in the picker and use **Import class timetable** to select an HKU timetable `.xlsx` file in the browser. Settings opens by default when no timetable is saved. The file is processed locally and the imported data is saved in this browser; it is not uploaded to a server. Replace or remove the timetable using the same panel. Before import, course availability is unknown and the Course Picker shows an import prompt instead of courses.
+
+The importer accepts Semester 1 and 2 rows for one academic year, including postgraduate and `FY` course codes. Rows for other terms are reported and skipped. Excel course titles override catalog titles. Courses only found in Excel are added, but their prerequisites and mutually exclusive courses are unknown. Smart Select cannot verify those relationships.
+
+The planner shows a weekly approximation: meeting dates are ignored, weekend sessions are not shown, and different venues for the same session time are combined. Other conflicting duplicate meetings use the first usable value. Expand **Import details**, then hover, focus, or click each warning to see the affected Excel row numbers and details. Timetables imported before these features must be reimported to combine venues and show row details. Replacing a timetable rematches saved subclass selections by stable identity; unmatched courses remain in the wishlist.
+
+### Switch Panels
+
+Use the panel tabs to switch between:
+
+- Settings (timetable import and school dates)
+- Courses
+- Subclasses
+- Wishlist and Smart Select
+
+![Planner tabs with Courses selected and a Settings icon](docs/images/how-to-use/panel-tabs.svg)
+
+### Switch Semesters
+
+Use the semester toggle to view the timetable for Semester 1 or Semester 2.
+
+![Two-option dark green semester toggle, with the first semester selected](docs/images/how-to-use/semester-toggle.svg)
+
+### Select Courses and Subclasses
+
+Click a course or subclass to add or remove it.
+
+> You can select only one subclass per course.
+
+Selecting a course adds the course to your wishlist. Selecting a subclass adds that specific subclass instead.
+
+![A selected course row with a checked box, course details, and a semester tag](docs/images/how-to-use/course-selection.svg)
+
+## Search and Filters
+
+### Search
+
+Use the search bar to find courses or subclasses by matching text.
+
+![Search input with rounded white field, magnifying glass, and placeholder line](docs/images/how-to-use/search.svg)
+
+### Filter Items
+
+Use the filters below the search bar to limit the displayed items.
+
+For example, enable **Sem 1** and **Added** to show selected Semester 1 courses only.
+
+![Course and subclass filter bar with semester, availability, added, conflict, and lock controls](docs/images/how-to-use/filters.svg)
+
+### Lock Filters
+
+By default, switching semesters resets the course filters to the selected semester. Subclass filters remain unchanged.
+
+Use the lock button beside the filters to preserve your course filter settings when switching semesters.
+
+![Round lock-filters button](docs/images/how-to-use/filter-lock.svg)
+
+### View Details
+
+Hover over or press the `i` icon beside a course or subclass code.
+
+Course details include:
+
+- Course code and name
+- Offered semester
+- Prerequisites
+- Mutually exclusive courses
+- Course description
+- Satisfaction or effectiveness score
+
+> When pressed on the course detail button, a pop-up modal will show to display the details with larger font size
+
+Subclass details include:
+
+- Instructor names
+
+![Information button beside a course code, with a details popover](docs/images/how-to-use/details.svg)
+
+### Preview a Subclass
+
+Preview a subclass's timeslots on the timetable:
+
+- When the timetable is beside the picker, hover over the subclass.
+- When the timetable is below the picker, press the eye icon beside the subclass to open a floating timetable.
+
+![Subclass row with a semester preview eye button](docs/images/how-to-use/subclass-preview.svg)
+
+### Detect Timetable Conflicts
+
+Subclasses that conflict with another selected subclass in the same semester appear in red in both the list and timetable preview.
+
+![Conflicting subclass row and timetable block highlighted in red](docs/images/how-to-use/timetable-conflict.svg)
+
+## Wishlist
+
+Selected courses and subclasses are automatically added to the wishlist.
+
+![Wishlist row with plan checkbox, subclass selection, semester offering, and drag handle](docs/images/how-to-use/wishlist-row.svg)
+
+### Show a Subclass on the Timetable
+
+Select the checkbox beside a wishlisted subclass to display it on the timetable.
+
+![Checked wishlist checkbox adds its selected subclass to the timetable](docs/images/how-to-use/wishlist-plan-checkbox.svg)
+
+### Automatically Show New Subclasses
+
+Newly selected subclasses are shown on the timetable by default.
+
+Use the **Auto Add** button in the wishlist's top-right corner to disable this behaviour.
+
+![Auto Add calendar-and-lightning icon button in the wishlist header](docs/images/how-to-use/wishlist-auto-add.svg)
+
+### Set Priorities
+
+Drag wishlist items to reorder them. Smart Select uses this order when considering course priority.
+
+![Wishlist drag grip used to move a course above another](docs/images/how-to-use/wishlist-reorder.svg)
+
+### Lock a Subclass
+
+Only selected subclasses can be locked. Smart Select will not replace locked subclasses.
+
+> An unlocked subclass may be replaced by Smart Select, just like a course without a selected subclass.
+
+![Wishlist lock control in its locked state](docs/images/how-to-use/wishlist-lock.svg)
+
+## Timetable Export
+You may export the timetable as an .png image or .ics calendar format with the export button.
+
+In **Settings → School dates**, set and save the start and end dates for both semesters and add no-school date ranges for holidays or reading weeks. Both ends of each range are included. The initial dates and exclusions are the previous 2026–27 defaults; check them for your academic year. Settings are saved in this browser.
+
+Calendar exports use the saved dates in Hong Kong time. Weekly classes skip no-school dates; exported personal blocked times continue through those dates. The weekly timetable and image export are unchanged. Timetable imports do not set or update school dates.
+
+![Timetable export image button with download icon](docs/images/how-to-use/timetable-export.svg)
+
+## Advanced Functions
+
+### Picker Wizard
+
+Upload your HKU degree audit HTML file (.html/.mht) to:
+
+- Identify completed courses
+- Suggest courses that may satisfy outstanding requirements
+- Add or remove individual suggestions
+- Add or remove an entire requirement category
+
+Picker Wizard selections are synchronized with the Course Picker and wishlist. Changing a selection in either location updates the other. Unavailable courses remain disabled.
+
+![Picker Wizard upload drop zone and requirement group with status and selectable course chips](docs/images/how-to-use/picker-wizard.svg)
+
+### Manual Picker
+
+Below Picker Wizard, create manual requirement groups by selecting courses and entering the credits needed (default 6; use + or − to adjust by 6). When saved, credits are capped at 6 per course in the group. Names are optional: unnamed groups get the next available “Group” number. Groups work with or without a degree audit and can be edited or deleted. Adding a group adds its courses to the wishlist; the group checkbox and course buttons synchronize with the Course Picker and wishlist. Deleting a group does not remove those courses.
+
+Smart Select treats manual and audit requirements as alternative credit assignments: a course can count toward one eligible requirement chain. Each course currently counts as 6 credits, so a group with fewer than 6 credits cannot accept a course.
+
+### Smart Select
+
+Smart Select automatically chooses subclasses for courses in your wishlist.
+
+#### Selection Modes
+
+- **Priority** (default) follows the wishlist order: a higher row is always worth more than
+  any number of lower rows.
+- **Balanced** adds a schedule score to the wishlist score. Every campus day (a weekday with
+  at least one class, counted per semester) costs two wishlist points, and every idle hour
+  between classes on the same day costs one point, so a slightly lower-value plan can win if
+  it saves days or gaps.
+- **Compact** uses the same schedule score but ignores wishlist order, valuing every course
+  equally, so it packs the timetable rather than following the list.
+
+![Three Smart Select mode buttons with Balanced selected](docs/images/how-to-use/smart-select-modes.svg)
+
+#### Courses Per Semester
+
+Set the number of courses you want to take in each semester.
+
+![Semester course limit steppers with minus, current value, and plus controls](docs/images/how-to-use/smart-select-limits.svg)
+
+#### Prerequisites and Mutually Exclusive Courses
+
+Enable this option to account for prerequisites and mutually exclusive courses.
+
+You must first upload your degree audit through Picker Wizard.
+
+With prerequisite consideration enabled:
+
+- Courses with no prerequisites are always eligible.
+- Prerequisites already met by courses marked completed or in progress in the uploaded audit
+  make a course eligible in either semester.
+- Prerequisites met only by courses in the plan unlock a course in Semester 2 when the
+  prerequisite is planned for Semester 1. Two Semester 1 courses cannot unlock each other.
+- Locked subclasses remain fixed choices, but a locked Semester 1 course can still unlock a
+  dependent Semester 2 course.
+- Courses whose prerequisites cannot be met are left out of the plan.
+
+![Enabled prerequisite consideration switch](docs/images/how-to-use/smart-select-prerequisites.svg)
+
+#### Requirements and Credits
+
+For audit and manual requirement groups, Smart Select avoids assigning more credits than required for each category.
+
+![Requirement credit status tag beside a selectable requirement](docs/images/how-to-use/requirement-credits.svg)
+
+### Floating Timetable
+When the timetable is below the picker (mobile/small width screeens), use the bottom-right button to keep the floating timetable open at all times. 
+
+Floating timetable controls:
+- Change semesters with the semester button
+- Resize with the bottom-right handle
+- Add blocked times with the blocking-time button
+- Drag the window by its top bar (other than buttons)
+ 
+> The floating timetable and button are hidden when the timetable is beside the picker.
+
+## Time Blocking
+
+Click an empty timetable cell to create a blocked period. Specify the semester, weekday, and time, then optionally add a name and description.
+
+![Blocked-time form controls for semester, weekday, and start and end times](docs/images/how-to-use/blocked-time-controls.svg)
+
+### Edit or Remove a Block
+
+Click an existing block to edit or remove it.
+
+### Use Blocks with Smart Select
+
+Smart Select avoids subclasses that overlap with blocked periods.
+
+> Example: Block Monday after 3:00 p.m. for a part-time internship.
+
+### Add Custom Timetable Events
+
+Use the name and description fields to create custom events that appear in exported timetable images.
+
+> Example: Add a tutorial that is not included in the course data.
+
+### Hide a Block from Exports
+
+Blocked periods are included in exports by default. Disable **Show on Export** when creating or editing a block to hide it.
+
+![Disabled include-in-export switch in the blocked-time form](docs/images/how-to-use/blocked-time-export-toggle.svg)
+
+## Browser Storage
+
+The following settings are saved in your browser's `localStorage`:
+
+- Blocked periods
+- Course and subclass selections
+- Wishlist order
+- Planning status
+- Locked subclasses
+- Auto-add preference
+- Completed courses from the audit
+- Audit requirement metadata and manual requirement groups
+
+The imported timetable is saved separately in IndexedDB. Browser storage errors are reported in the page.
+
+These settings remain available after reloading the site.
+
+> Browser data is stored locally (forever, without TTL). Clearing site data or using another browser or device will not preserve these settings.

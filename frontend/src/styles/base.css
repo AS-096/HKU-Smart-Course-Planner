@@ -1,0 +1,162 @@
+/* Global defaults and page-level layout. */
+:root {
+  --site-header-height: 68px;
+  --page-background: #f4f6f4;
+  --surface: #ffffff;
+  --modal-backdrop: rgba(19, 35, 25, 0.24);
+  --surface-muted: #edf1ed;
+  --surface-border: #d5ddd7;
+  --text-color: #26332c;
+  --brand-color: #23543b;
+  --action-background: #e3f1df;
+  --action-border: #b2d190;
+  --action-hover: #d3e8cc;
+  --choice-hover-background: #f0f5f0;
+  --choice-hover-border: #9baa9d;
+  --choice-hover-text: #334d3c;
+  --choice-selected-background: var(--action-background);
+  --choice-selected-border: var(--action-border);
+  --choice-selected-text: var(--brand-color);
+  --choice-selected-hover-background: var(--action-hover);
+  --action-preview-background: rgba(255, 239, 163, 0.62);
+  --action-preview-border: #d4ad3f;
+  --semester-1-background: #eee7f6;
+  --semester-1-border: #c9b8e3;
+  --semester-1-text: #503776;
+  --semester-2-background: #cbeaf0;
+  --semester-2-border: #92ccd7;
+  --semester-2-text: #155365;
+  --audit-complete-background: #e6f0fa;
+  --audit-complete-border: #bfd5eb;
+  --audit-complete-text: #24527a;
+  --audit-in-progress-background: #e6f0fa;
+  --audit-in-progress-border: #bfd5eb;
+  --audit-in-progress-text: #24527a;
+  --audit-unfulfilled-background: #f7e9e7;
+  --audit-unfulfilled-border: #e5c7c2;
+  --audit-unfulfilled-text: #883c37;
+  --disabled-background: #d0d4d7;
+  --disabled-border: #bec4c8;
+  --disabled-text: #505962;
+  --raised-surface-border: rgba(255, 255, 255, 0.52);
+  --raised-surface-shadow:
+    0 3px 8px rgba(20, 83, 45, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+  font-family: system-ui, sans-serif;
+  color: var(--text-color);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.modal-surface {
+  border: 1px solid var(--surface-border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text-color);
+  box-shadow: 0 24px 70px rgba(19, 39, 27, 0.28);
+}
+
+.panel-close-button {
+  display: grid;
+  box-sizing: border-box;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: #435b4a;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.panel-close-button svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel-close-button:hover {
+    border-color: #9baa9d;
+    background: #f0f5f0;
+    color: var(--brand-color);
+  }
+}
+
+.panel-close-button:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+/* Hide text from sight while keeping it available to assistive technology. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+html {
+  min-height: 100%;
+  /* Keep anchor targets visible below the sticky navbar. */
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--site-header-height) + 8px);
+}
+
+/* Avoid animated scrolling for users who request reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page-background) fixed;
+}
+
+main {
+  width: min(100% - 2rem, 1200px);
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  text-align: center;
+  color: #14532d;
+}
+
+/* Give the timetable more room while keeping the picker usable beside it. */
+.schedule-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.8fr);
+  align-items: stretch;
+  gap: 1.25rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 1100px) {
+  .schedule-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --site-header-height: 68px;
+  }
+}

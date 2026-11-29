@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 68" width="358" height="68">
+  <defs>
+    <!-- Card Drop Shadow -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <!-- Single Course Item Card -->
+  <g filter="url(#card-shadow)" transform="translate(1, 1)">
+    <rect width="356" height="66" rx="12" ry="12" fill="#FFFFFF" stroke="#D1DDD6" stroke-width="1" />
+    
+    <!-- Checked Checkbox -->
+    <g transform="translate(14, 23)">
+      <rect width="20" height="20" rx="3" ry="3" fill="#147B39" />
+      <path d="M5.5 10 L8.5 13 L14.5 7" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Locked Pill Button Style (Corrected lock proportions matching reference image) -->
+    <g transform="translate(42, 12)">
+      <rect width="28" height="42" rx="9" ry="9" fill="#F9EBEA" stroke="#E6B8B3" stroke-width="1" />
+      <g transform="translate(7.5, 12.5)" fill="none" stroke="#8A3B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 3 6 V 3.5 A 3.5 3.5 0 0 1 10 3.5 V 6" />
+        <rect x="1.5" y="6" width="10" height="9" rx="1.5" ry="1.5" />
+      </g>
+    </g>
+
+    <!-- Course Code & Section -->
+    <text x="82" y="28" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#05443B">ACCT1101 <tspan font-weight="500" fill="#4A756E">1T</tspan></text>
+    
+    <!-- Description Subtitle -->
+    <text x="82" y="47" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6A857A">Introduction to financial ...</text>
+
+    <!-- Badges S1, S2 -->
+    <g transform="translate(236, 23)">
+      <rect width="26" height="20" rx="10" ry="10" fill="#F0E8F8" stroke="#D8C8EC" stroke-width="1" />
+      <text x="13" y="13.5" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#5B3979" text-anchor="middle">S1</text>
+    </g>
+    <g transform="translate(266, 23)">
+      <rect width="26" height="20" rx="10" ry="10" fill="#E0F4F7" stroke="#BAE4EC" stroke-width="1" />
+      <text x="13" y="13.5" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E6575" text-anchor="middle">S2</text>
+    </g>
+
+    <!-- Drag Handle -->
+    <g transform="translate(306, 25)" fill="#8B9F95">
+      <circle cx="3" cy="3" r="1.5" /><circle cx="9" cy="3" r="1.5" />
+      <circle cx="3" cy="9" r="1.5" /><circle cx="9" cy="9" r="1.5" />
+      <circle cx="3" cy="15" r="1.5" /><circle cx="9" cy="15" r="1.5" />
+    </g>
+  </g>
+</svg>

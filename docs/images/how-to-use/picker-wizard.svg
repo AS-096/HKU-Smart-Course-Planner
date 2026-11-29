@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 230" width="540" height="230">
+  <defs>
+    <!-- Soft shadow for the inner dropzone box -->
+    <filter id="inner-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- Main Outer Container Card -->
+  <rect x="2" y="2" width="536" height="226" rx="16" ry="16" fill="#FFFFFF" stroke="#E1EBE5" stroke-width="1.5" />
+
+  <!-- Header Section -->
+  <g transform="translate(24, 24)">
+    <!-- Title: Picker Wizard -->
+    <text x="0" y="16" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#05443B">Picker Wizard</text>
+    
+    <!-- Help / Info Icon positioned to the right of the title -->
+    <g transform="translate(142, 3)" fill="none" stroke="#688478" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="7" r="6" />
+      <path d="M7 10v-1.5a1.5 1.5 0 011.5-1.5A1.5 1.5 0 0010 5.5 1.5 1.5 0 007 4" />
+      <circle cx="7" cy="12.3" r="0.6" fill="#688478" stroke="none" />
+    </g>
+  </g>
+
+  <!-- Upload / Dropzone Box Area -->
+  <g transform="translate(20, 60)" filter="url(#inner-shadow)">
+    <!-- Dropzone Background Card -->
+    <rect x="0" y="0" width="500" height="148" rx="12" ry="12" fill="#E8EFEA" stroke="#B8CFC2" stroke-width="1.5" />
+
+    <!-- Center Content inside Dropzone -->
+    <g transform="translate(250, 24)" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif">
+      
+      <!-- Upload Tray / Arrow Icon -->
+      <g transform="translate(-16, 0)" fill="none" stroke="#125438" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tray/Base -->
+        <path d="M 2 18 V 26 C 2 27.5 3 28 4.5 28 H 27.5 C 29 28 30 27.5 30 26 V 18" />
+        <!-- Arrow -->
+        <path d="M 16 20 V 2" />
+        <path d="M 9 9 L 16 2 L 23 9" />
+      </g>
+
+      <!-- Label: Degree Audit Report Here -->
+      <text x="0" y="58" font-size="16" font-weight="700" fill="#05443B">Degree Audit Report Here</text>
+
+      <!-- Subtitle: Click or drag and drop -->
+      <text x="0" y="79" font-size="15" font-weight="400" fill="#4B6B5C">Click or drag and drop</text>
+
+      <!-- Subtext: audit HTML (.html or .mht) -->
+      <text x="0" y="100" font-size="13" font-weight="400" fill="#6A857A">audit HTML (.html or .mht)</text>
+    </g>
+  </g>
+</svg>

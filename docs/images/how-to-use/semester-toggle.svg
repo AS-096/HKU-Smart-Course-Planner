@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 326 65" width="326" height="65">
+  <!-- Main Container / Outer Border -->
+  <rect x="1" y="1" width="324" height="63" rx="31.5" ry="31.5" fill="#183B2B" stroke="#2D5A44" stroke-width="2" />
+
+  <!-- Active Tab Background: "Semester 1" -->
+  <rect x="7" y="7" width="160" height="49" rx="24.5" ry="24.5" fill="#E8F3E5" />
+
+  <!-- Text Labels -->
+  <g font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle" dominant-baseline="central">
+
+    <!-- Semester 1 (Active Item) -->
+    <text x="87" y="32.5" fill="#1B4D4F">Semester 1</text>
+
+    <!-- Semester 2 (Inactive Item) -->
+    <text x="243" y="32.5" fill="#FFFFFF">Semester 2</text>
+  </g>
+</svg>

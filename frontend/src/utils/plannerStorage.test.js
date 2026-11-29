@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  BLOCKED_TIMES_STORAGE_KEY,
+  PLANNER_STATE_STORAGE_KEY,
+  emptyPlannerState,
+  readBlockedTimes,
+  readPlannerState,
+  writeBlockedTimes,
+  writePlannerState,
+} from "./plannerStorage.js";
+
+function createStorage() {
+  const values = new Map();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+}
+
+test("defaults when there are no saved selections or blocked times", () => {
+  const storage = createStorage();
+  assert.deepEqual(readPlannerState(storage), emptyPlannerState());
+  assert.equal(readBlockedTimes(storage), null);
+});
+
+test("round-trips choices, subclasses, locks, wishlist order and auto-add preference", () => {
+  const storage = createStorage();
+  const selections = {
+    courseChoices: [
+      { courseCode: "COMP1001", inPlan: true, requirementOptions: [{ id: "major" }] },
+      { courseCode: "COMP1002", inPlan: false, fromAudit: true },
+    ],
+    selectedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", sessions: [] }],
+    lockedCourseCodes: new Set(["COMP1001"]),
+    autoAddToPlan: false,
+    completedCourseCodes: ["COMP1000"],
+    manualRequirements: [{ id: "manual-1", name: "Electives", creditsNeeded: 12, courses: ["COMP1001"] }],
+    auditRequirements: null,
+  };
+  writePlannerState(storage, selections);
+  assert.deepEqual(readPlannerState(storage), {
+    ...selections,
+    lockedCourseCodes: ["COMP1001"],
+  });
+});
+
+test("defaults missing completed courses to an empty list", () => {
+  const storage = createStorage();
+  storage.setItem(PLANNER_STATE_STORAGE_KEY, JSON.stringify({
+    courseChoices: [],
+    selectedSubclasses: [],
+    lockedCourseCodes: [],
+  }));
+  assert.deepEqual(readPlannerState(storage).completedCourseCodes, []);
+});
+
+test("rejects malformed or invalid saved selections without overwriting them", () => {
+  const storage = createStorage();
+  for (const saved of ["{", "[]", JSON.stringify({
+    courseChoices: [null],
+    selectedSubclasses: [],
+    lockedCourseCodes: [],
+  })]) {
+    storage.setItem(PLANNER_STATE_STORAGE_KEY, saved);
+    assert.throws(() => readPlannerState(storage));
+    assert.equal(storage.getItem(PLANNER_STATE_STORAGE_KEY), saved);
+  }
+});
+
+test("round-trips blocked times and preserves migration and removal counts", () => {
+  const storage = createStorage();
+  const block = { dayOfWeek: "Monday", startTime: "09:00", endTime: "10:00" };
+  writeBlockedTimes(storage, [block, { ...block, dayOfWeek: "Saturday" }]);
+  assert.deepEqual(readBlockedTimes(storage), {
+    blockedTimes: [{ ...block, semester: "1" }],
+    migratedCount: 1,
+    removedCount: 1,
+  });
+});
+
+test("rejects malformed blocked times and propagates storage failures", () => {
+  const storage = createStorage();
+  for (const saved of ["{", "{}"]) {
+    storage.setItem(BLOCKED_TIMES_STORAGE_KEY, saved);
+    assert.throws(() => readBlockedTimes(storage));
+    assert.equal(storage.getItem(BLOCKED_TIMES_STORAGE_KEY), saved);
+  }
+
+  const failure = new Error("storage unavailable");
+  const unavailable = {
+    getItem: () => { throw failure; },
+    setItem: () => { throw failure; },
+  };
+  assert.throws(() => readPlannerState(unavailable), failure);
+  assert.throws(() => readBlockedTimes(unavailable), failure);
+  assert.throws(() => writePlannerState(unavailable, emptyPlannerState()), failure);
+  assert.throws(() => writeBlockedTimes(unavailable, []), failure);
+});

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="250">
+  <defs>
+    <!-- Card Drop Shadow for stacking effect -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- ==================== TOP CARD (COURSE) ==================== -->
+  <g transform="translate(0, 0)">
+    <!-- Section Label (Larger font size: 15px with increased spacing) -->
+    <text x="4" y="20" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#05443B">Course</text>
+
+    <g filter="url(#card-shadow)" transform="translate(0, 26)">
+      <!-- Card Container -->
+      <rect x="1" y="1" width="358" height="82" rx="14" ry="14" fill="#FFFFFF" stroke="#D1DDD6" stroke-width="1.5" />
+
+      <!-- Green Checkbox Icon -->
+      <g transform="translate(16, 32)">
+        <rect width="20" height="20" rx="3" ry="3" fill="#147B39" />
+        <path d="M5.5 10 L8.5 13 L14.5 7" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+
+      <!-- Info Icon "(i)" -->
+      <g transform="translate(50, 22)">
+        <circle cx="7" cy="7" r="6.25" fill="none" stroke="#688478" stroke-width="1.5" />
+        <circle cx="7" cy="4.25" r="0.9" fill="#688478" />
+        <line x1="7" y1="6.5" x2="7" y2="10" stroke="#688478" stroke-width="1.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Course Code Header -->
+      <text x="70" y="34" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#05443B">ACCT1101</text>
+
+      <!-- Course Description Subtitle -->
+      <text x="50" y="58" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#4A756E">Introduction to financial accoun...</text>
+
+      <!-- Compact Pill Badge: S1 -->
+      <g transform="translate(280, 32)">
+        <rect width="28" height="20" rx="10" ry="10" fill="#F0E8F8" stroke="#D8C8EC" stroke-width="1" />
+        <text x="14" y="13.5" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5B3979" text-anchor="middle">S1</text>
+      </g>
+
+      <!-- Compact Pill Badge: S2 -->
+      <g transform="translate(314, 32)">
+        <rect width="28" height="20" rx="10" ry="10" fill="#E0F4F7" stroke="#BAE4EC" stroke-width="1" />
+        <text x="14" y="13.5" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1E6575" text-anchor="middle">S2</text>
+      </g>
+    </g>
+  </g>
+
+
+  <!-- ==================== BOTTOM CARD (SUBCLASS) ==================== -->
+  <g transform="translate(0, 126)">
+    <!-- Section Label (Larger font size: 15px with increased spacing) -->
+    <text x="4" y="20" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#05443B">Subclass</text>
+
+    <g filter="url(#card-shadow)" transform="translate(0, 26)">
+      <!-- Card Container -->
+      <rect x="1" y="1" width="358" height="82" rx="14" ry="14" fill="#FFFFFF" stroke="#D1DDD6" stroke-width="1.5" />
+
+      <!-- Unchecked Checkbox Icon -->
+      <g transform="translate(16, 32)">
+        <rect width="20" height="20" rx="3" ry="3" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.5" />
+      </g>
+
+      <!-- Info Icon "(i)" -->
+      <g transform="translate(50, 22)">
+        <circle cx="7" cy="7" r="6.25" fill="none" stroke="#688478" stroke-width="1.5" />
+        <circle cx="7" cy="4.25" r="0.9" fill="#688478" />
+        <line x1="7" y1="6.5" x2="7" y2="10" stroke="#688478" stroke-width="1.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Course Code & Section Header -->
+      <text x="70" y="34" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#05443B">ACCT1101 <tspan font-weight="500" fill="#2E696E">1A</tspan></text>
+
+      <!-- Schedule Subtitle -->
+      <text x="50" y="58" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1C6E60">Thu 10:00-11:50, Tue 09:00-09:50</text>
+
+      <!-- Compact Pill Badge: S1 -->
+      <g transform="translate(314, 32)">
+        <rect width="28" height="20" rx="10" ry="10" fill="#F0E8F8" stroke="#D8C8EC" stroke-width="1" />
+        <text x="14" y="13.5" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5B3979" text-anchor="middle">S1</text>
+      </g>
+    </g>
+  </g>
+</svg>

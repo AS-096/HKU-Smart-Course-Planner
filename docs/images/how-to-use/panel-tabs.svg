@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 85" width="540" height="85">
+  <!-- Main Container / Outer Border -->
+  <rect x="2" y="2" width="536" height="81" rx="40.5" ry="40.5" fill="#FFFFFF" stroke="#DCE5E0" stroke-width="2" />
+
+  <!-- Active Tab Background: "Courses" -->
+  <rect x="72" y="11" width="150" height="63" rx="31.5" ry="31.5" fill="#E4F0E4" />
+
+  <!-- Text Labels -->
+  <g font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" text-anchor="middle" dominant-baseline="central">
+
+    <!-- Courses (Active Item) -->
+    <text x="147" y="42.5" fill="#1C585C">Courses</text>
+
+    <!-- Subclasses -->
+    <text x="300" y="42.5" fill="#2D5B68">Subclasses</text>
+
+    <!-- Wishlist -->
+    <text x="453" y="42.5" fill="#2D5B68">Wishlist</text>
+  </g>
+  <g transform="translate(20 25)" fill="none" stroke="#526257" stroke-width="2.5" stroke-linecap="round">
+    <path d="M3 9h6m6 0h18M3 27h14m6 0h10" />
+    <circle cx="12" cy="9" r="3" />
+    <circle cx="20" cy="27" r="3" />
+  </g>
+</svg>

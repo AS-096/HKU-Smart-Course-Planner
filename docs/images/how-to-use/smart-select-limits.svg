@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 60" width="390" height="60">
+  <g transform="translate(16, 11)">
+    <!-- Hash / Number Icon (#) -->
+    <text x="3" y="26" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4B6B5C">#</text>
+
+    <!-- Sem 1 Stepper Box (Purple Accent) -->
+    <g transform="translate(26, 0)">
+      <rect width="152" height="38" rx="8" ry="8" fill="#F3EBF9" stroke="#DEC8F5" stroke-width="1" />
+      <text x="14" y="23" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#4B286D">Sem 1</text>
+      
+      <!-- Minus Button -->
+      <g transform="translate(68, 6)">
+        <rect width="25" height="26" rx="6" ry="6" fill="none" stroke="#D1B8E8" stroke-width="1" />
+        <line x1="8" y1="13" x2="17" y2="13" stroke="#4B286D" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+      
+      <!-- Number 5 -->
+      <text x="104" y="23" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#4B286D" text-anchor="middle">5</text>
+      
+      <!-- Plus Button -->
+      <g transform="translate(121, 6)">
+        <rect width="25" height="26" rx="6" ry="6" fill="none" stroke="#D1B8E8" stroke-width="1" />
+        <line x1="8" y1="13" x2="17" y2="13" stroke="#4B286D" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="12.5" y1="8.5" x2="12.5" y2="17.5" stroke="#4B286D" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+    </g>
+
+    <!-- Sem 2 Stepper Box (Teal Accent) -->
+    <g transform="translate(184, 0)">
+      <rect width="150" height="38" rx="8" ry="8" fill="#DDF3F7" stroke="#B2E4EC" stroke-width="1" />
+      <text x="14" y="23" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#145866">Sem 2</text>
+      
+      <!-- Minus Button -->
+      <g transform="translate(67, 6)">
+        <rect width="25" height="26" rx="6" ry="6" fill="none" stroke="#99D5E0" stroke-width="1" />
+        <line x1="8" y1="13" x2="17" y2="13" stroke="#145866" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+      
+      <!-- Number 5 -->
+      <text x="103" y="23" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#145866" text-anchor="middle">5</text>
+      
+      <!-- Plus Button -->
+      <g transform="translate(120, 6)">
+        <rect width="25" height="26" rx="6" ry="6" fill="none" stroke="#99D5E0" stroke-width="1" />
+        <line x1="8" y1="13" x2="17" y2="13" stroke="#145866" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="12.5" y1="8.5" x2="12.5" y2="17.5" stroke="#145866" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+    </g>
+  </g>
+</svg>

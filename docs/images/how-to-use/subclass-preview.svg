@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 84" width="360" height="84">
+  <defs>
+    <!-- Card Drop Shadow -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <!-- Card Container -->
+  <g filter="url(#card-shadow)">
+    <rect x="1" y="1" width="358" height="82" rx="14" ry="14" fill="#FFFFFF" stroke="#D1DDD6" stroke-width="1.5" />
+
+    <!-- Unchecked Checkbox Icon (Vertically centered at Y = 42, height 20 -> y = 32) -->
+    <g transform="translate(16, 32)">
+      <rect width="20" height="20" rx="3" ry="3" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.5" />
+    </g>
+
+    <!-- Info Icon "(i)" -->
+    <g transform="translate(50, 22)">
+      <circle cx="7" cy="7" r="6.25" fill="none" stroke="#688478" stroke-width="1.5" />
+      <circle cx="7" cy="4.25" r="0.9" fill="#688478" />
+      <line x1="7" y1="6.5" x2="7" y2="10" stroke="#688478" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Course Code & Section Header ("ACCT1101 1A")[cite: 8] -->
+    <text x="70" y="34" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#05443B">ACCT1101 <tspan font-weight="500" fill="#2E696E">1A</tspan></text>
+
+    <!-- Schedule Subtitle ("Thu 10:00-11:50, Tue 09:00-09:50")[cite: 8] -->
+    <text x="50" y="58" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1C6E60">Thu 10:00-11:50, Tue 09:00-09:50</text>
+
+    <!-- Right Badge Button (Eye Icon + "S1")[cite: 8] -->
+    <g transform="translate(290, 15)">
+      <rect width="52" height="52" rx="12" ry="12" fill="#F0E8F8" stroke="#D8C8EC" stroke-width="1.2" />
+      
+      <!-- Eye Icon -->
+      <g transform="translate(16, 11)" fill="none" stroke="#5B3979" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 6s2.5-4 9-4 9 4 9 4-2.5 4-9 4-9-4-9-4z" />
+        <circle cx="10" cy="6" r="2.5" />
+      </g>
+
+      <!-- Label "S1"[cite: 8] -->
+      <text x="26" y="42" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#5B3979" text-anchor="middle">S1</text>
+    </g>
+  </g>
+</svg>

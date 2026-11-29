@@ -1,0 +1,824 @@
+/* Degree audit course picker panel. */
+.picker-wizard {
+  margin-top: 1.25rem;
+  background: var(--surface-muted);
+}
+
+.picker-wizard.manual-requirements {
+  background: var(--surface);
+}
+
+.help-hint-popover.audit-help-popover {
+  width: min(24rem, calc(100vw - 3rem));
+  max-width: min(24rem, calc(100vw - 3rem));
+}
+
+.audit-help-steps {
+  display: grid;
+  gap: 0.4rem;
+  max-height: min(18rem, calc(100vh - 8rem));
+  margin-top: 0.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.audit-help-steps a {
+  color: #14532d;
+  overflow-wrap: anywhere;
+}
+
+.audit-help-steps:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+.audit-help-footer {
+  display: block;
+  margin-top: 0.6rem;
+}
+
+.manual-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.manual-heading h2 {
+  margin: 0;
+  color: #14532d;
+  font-size: 1.25rem;
+}
+
+.manual-heading p {
+  margin: 0.3rem 0 0;
+  color: #526b59;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.manual-group-count,
+.manual-credit-tag {
+  flex: none;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--action-border);
+  border-radius: 999px;
+  background: var(--action-background);
+  color: var(--brand-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manual-group-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-group-list > li,
+.manual-requirements-form {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.manual-group-heading,
+.manual-group-title,
+.manual-group-actions,
+.manual-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.manual-group-heading {
+  justify-content: space-between;
+}
+
+.manual-group-title {
+  min-width: 0;
+  color: #14532d;
+  overflow-wrap: anywhere;
+}
+
+.manual-group-courses,
+.manual-selected-courses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.manual-course-chip {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #b8cdbd;
+  border-radius: 6px;
+  background: #f3f8f2;
+  color: #23543b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.manual-group-title input {
+  margin: 0;
+  accent-color: #39704a;
+  cursor: pointer;
+}
+
+.manual-group-title input:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+.manual-save-notice {
+  margin: 0.6rem 0 0;
+  color: #526b59;
+  font-size: 0.85rem;
+}
+
+.manual-requirements-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.manual-form-heading h3 {
+  margin: 0;
+  color: #14532d;
+  font-size: 1rem;
+}
+
+.manual-form-heading span {
+  display: block;
+  margin-top: 0.2rem;
+  color: #526b59;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.manual-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr);
+  gap: 0.75rem;
+}
+
+.manual-fields label,
+.manual-search-label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: #365441;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.manual-fields input,
+.manual-search-label input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #bdcbc0;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text-color);
+  font: inherit;
+  font-weight: 400;
+}
+
+.manual-credit-field {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.manual-fields .manual-credit-stepper input {
+  width: 4rem;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.manual-fields input:focus-visible,
+.manual-search-label input:focus-visible,
+.manual-requirements button:focus-visible,
+.manual-course-results input:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+.manual-course-results {
+  display: grid;
+  max-height: 15rem;
+  gap: 0.25rem;
+  margin: -0.5rem 0 0;
+  padding: 0.35rem;
+  overflow: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: 9px;
+  background: var(--surface-muted);
+  list-style: none;
+}
+
+.manual-course-results label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem;
+  border-radius: 6px;
+  background: var(--surface);
+  color: #435b4a;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.manual-course-results label:hover {
+  background: var(--choice-hover-background);
+}
+
+.manual-course-results input {
+  flex: none;
+  margin: 0.2rem 0 0;
+  accent-color: #39704a;
+}
+
+.manual-course-results strong {
+  color: #14532d;
+}
+
+.manual-selected > strong {
+  color: #365441;
+  font-size: 0.85rem;
+}
+
+.manual-selected > strong span,
+.manual-empty {
+  color: #66776c;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.manual-course-results .manual-empty {
+  padding: 0.55rem;
+}
+
+.manual-course-chip,
+.manual-group-actions button,
+.manual-form-actions button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.manual-course-chip:hover {
+  background: var(--action-hover);
+}
+
+.manual-group-actions button,
+.manual-secondary-button {
+  min-height: 2rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.manual-group-actions button:hover,
+.manual-secondary-button:hover {
+  background: var(--choice-hover-background);
+}
+
+.manual-primary-button {
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--action-border);
+  border-radius: 999px;
+  background: var(--action-background);
+  color: var(--brand-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.manual-primary-button:hover {
+  background: var(--action-hover);
+}
+
+@media (max-width: 600px) {
+  .manual-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .manual-group-list > li,
+  .manual-requirements-form {
+    padding: 0.8rem;
+  }
+}
+
+.picker-wizard-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.picker-wizard-heading h2 {
+  margin: 0;
+  color: #14532d;
+  font-size: 1.25rem;
+}
+
+.picker-wizard-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.upload-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 1.5rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.upload-zone:hover {
+  border-color: #a8c59d;
+  background: #e3e9e3;
+  box-shadow:
+    inset 0 2px 7px rgba(35, 84, 59, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.upload-zone-active {
+  border-color: #739c66;
+  background: #dcebd7;
+  box-shadow:
+    inset 0 2px 7px rgba(35, 84, 59, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.upload-zone:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #14532d;
+  font-size: 1rem;
+}
+
+.upload-hint {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: #526257;
+}
+
+.audit-success {
+  margin: -1rem 0 0;
+  padding: 0.1rem 0 0.15rem;
+}
+
+.audit-summary {
+  display: grid;
+  gap: 0.2rem;
+  color: #14532d;
+  line-height: 1.4;
+}
+
+.audit-summary-label {
+  color: #4b6352;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.audit-program {
+  font-size: 1.05rem;
+}
+
+.audit-summary-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  margin-top: 0.2rem;
+  color: #4b6352;
+  font-size: 0.85rem;
+}
+
+.audit-summary-counts strong {
+  color: #14532d;
+}
+
+.reset-upload-button {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--action-border);
+  border-radius: 999px;
+  background: var(--action-background);
+  color: var(--brand-color);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reset-upload-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(20, 54, 43, 0.25);
+}
+
+.reset-upload-button:hover {
+  background: var(--action-hover);
+}
+
+.reset-upload-button:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .picker-wizard-heading .reset-upload-button {
+    margin-left: auto;
+  }
+}
+
+/* Parsed audit report: one tick per requirement, sub-requirements nested underneath. */
+.audit-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.audit-requirements {
+  min-width: 0;
+}
+
+.audit-requirements h3,
+.audit-course-history h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  color: #14532d;
+}
+
+.audit-requirement-list,
+.audit-subrequirement-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.audit-requirement-list,
+.audit-course-history-list {
+  padding: 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 13px;
+  background: var(--surface-muted);
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.audit-requirement-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.audit-course-history-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 0.45rem 0.8rem;
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  list-style: none;
+}
+
+.audit-course-history-list li {
+  min-width: 0;
+  color: #1f3d2b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.audit-course-history-list p {
+  margin: 0;
+  padding: 0.5rem;
+  color: #4b6352;
+  font-size: 0.85rem;
+}
+
+.audit-requirement {
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--raised-surface-border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+}
+
+.audit-requirement-with-courses {
+  padding-bottom: 0.3rem;
+}
+
+.audit-requirement-header,
+.audit-subrequirement-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.audit-requirement-header input,
+.audit-subrequirement-header input {
+  flex: none;
+  margin: 0;
+  accent-color: #39704a;
+  cursor: pointer;
+}
+
+.audit-requirement-header input:disabled,
+.audit-subrequirement-header input:disabled {
+  accent-color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.audit-requirement-header input:focus-visible,
+.audit-subrequirement-header input:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+.audit-header-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.audit-requirement-name {
+  font-weight: 600;
+  color: #14532d;
+}
+
+.audit-status {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.audit-status-ok {
+  border-color: var(--audit-complete-border);
+  background: var(--audit-complete-background);
+  color: var(--audit-complete-text);
+}
+
+.audit-status-ip {
+  border-color: var(--audit-in-progress-border);
+  background: var(--audit-in-progress-background);
+  color: var(--audit-in-progress-text);
+}
+
+.audit-status-no {
+  border-color: var(--audit-unfulfilled-border);
+  background: var(--audit-unfulfilled-background);
+  color: var(--audit-unfulfilled-text);
+}
+
+.audit-subrequirement-panel {
+  width: calc(100% + 1rem);
+  margin: 0.7rem 0 0 -0.5rem;
+  padding: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  box-shadow:
+    inset 0 2px 7px rgba(20, 54, 43, 0.2),
+    inset 0 1px 1px rgba(12, 42, 34, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.audit-subrequirement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audit-subrequirement {
+  display: grid;
+  min-height: 3.7rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.8rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--raised-surface-border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+}
+
+.audit-subrequirement-header {
+  grid-column: 1 / -1;
+}
+
+.audit-subrequirement-header input {
+  margin-top: 0.15rem;
+}
+
+.audit-subrequirement > .audit-course-codes {
+  grid-column: 2;
+  margin: -0.3rem 0 0;
+}
+
+.audit-subrequirement-header .audit-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.audit-subrequirement-header .audit-status {
+  flex: none;
+}
+
+.audit-subrequirement-name {
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1f3d2b;
+}
+
+.audit-course-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0;
+}
+
+.audit-course-option {
+  display: inline-flex;
+  min-height: 1.6rem;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid #b8cdbd;
+  border-radius: 5px;
+  background: var(--surface);
+  vertical-align: middle;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.audit-course-option:has(.audit-course-code:active:not(:disabled)) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(20, 54, 43, 0.25);
+}
+
+.audit-course-option-on {
+  border-color: var(--choice-selected-border);
+  background: var(--choice-selected-background);
+}
+
+.audit-course-option:hover:not(.audit-course-option-unoffered) {
+  border-color: var(--choice-hover-border);
+  background: var(--choice-hover-background);
+}
+
+.audit-course-option.audit-course-option-on:hover {
+  border-color: var(--choice-selected-border);
+  background: var(--choice-selected-hover-background);
+}
+
+.audit-course-option .help-hint-button {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: #526b59;
+}
+
+.audit-course-option .help-hint-button svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.audit-course-code {
+  min-height: 1.35rem;
+  padding: 0 0.1rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #526257;
+  cursor: pointer;
+}
+
+.audit-course-option-on .audit-course-code {
+  color: var(--choice-selected-text);
+}
+
+.audit-course-option:hover:not(.audit-course-option-unoffered) .audit-course-code {
+  color: var(--choice-hover-text);
+}
+
+.audit-course-option.audit-course-option-on:hover .audit-course-code {
+  color: var(--choice-selected-text);
+}
+
+.audit-course-code:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+.audit-course-option-unoffered {
+  border-color: var(--disabled-border);
+  background: var(--disabled-background);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.audit-course-option-unoffered .audit-course-code {
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .audit-course-history-list ul {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  }
+
+  .audit-requirement-header,
+  .audit-subrequirement-header {
+    align-items: start;
+  }
+
+  .audit-requirement-header input {
+    margin-top: 0.15rem;
+  }
+
+  .audit-requirement-header .audit-header-content,
+  .audit-subrequirement-header .audit-header-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .audit-requirement-header .audit-status,
+  .audit-subrequirement-header .audit-status {
+    align-self: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-course-option,
+  .reset-upload-button {
+    transition: none;
+  }
+  .upload-zone {
+    transition: none;
+  }
+}
