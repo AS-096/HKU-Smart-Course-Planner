@@ -28,7 +28,9 @@ The frontend is deployed to GitHub Pages automatically when changes are pushed t
 
 ### Import the Class Timetable
 
-Open the **Settings** tab in the picker and use **Import class timetable** to select an HKU timetable `.xlsx` file in the browser. Settings opens by default when no timetable is saved. The file is processed locally and the imported data is saved in this browser; it is not uploaded to a server. Replace or remove the timetable using the same panel. Before import, course availability is unknown and the Course Picker shows an import prompt instead of courses.
+Open the **Settings** tab in the picker and select **Get timetable** to find the `.xlsx` file on the [HKU class timetable page](https://intraweb.hku.hk/reserved_1/sis_student/sis/SIS-class-timetable.html). Use **Import class timetable** to select it in the browser. Settings opens by default when no timetable is saved. The file is processed locally and the imported data is saved in this browser; it is not uploaded to a server. Replace or remove the timetable using the same panel. Before import, course availability is unknown and the Course Picker shows an import prompt instead of courses.
+
+In Settings, select the **Import class timetable** or **School dates** heading to expand that panel.
 
 The importer accepts Semester 1 and 2 rows for one academic year, including postgraduate and `FY` course codes. Rows for other terms are reported and skipped. Excel course titles override catalog titles. Courses only found in Excel are added, but their prerequisites and mutually exclusive courses are unknown. Smart Select cannot verify those relationships.
 

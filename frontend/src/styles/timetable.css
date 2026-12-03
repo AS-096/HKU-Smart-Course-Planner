@@ -412,6 +412,11 @@
   overflow: auto;
 }
 
+.time-block-dialog.time-block-dialog-editing {
+  border-color: var(--audit-complete-border);
+  background: #f7fafd;
+}
+
 .time-block-dialog::backdrop {
   background: var(--modal-backdrop);
 }

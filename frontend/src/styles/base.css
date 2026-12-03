@@ -160,3 +160,41 @@ h1 {
     --site-header-height: 68px;
   }
 }
+
+.site-footer {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 1rem 1.75rem;
+}
+
+.site-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: #435b4a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.site-footer-link svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.site-footer-link:hover {
+  border-color: var(--action-border);
+  background: var(--action-background);
+  color: var(--brand-color);
+}
+
+.site-footer-link:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}

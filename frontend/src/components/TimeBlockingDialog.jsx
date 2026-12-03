@@ -122,7 +122,7 @@ function TimeBlockingDialog({
   return createPortal(
     <dialog
       ref={dialogRef}
-      className="time-block-dialog modal-surface"
+      className={`time-block-dialog modal-surface${editIndex !== null ? " time-block-dialog-editing" : ""}`}
       aria-labelledby="time-block-dialog-title"
       onCancel={(event) => {
         event.preventDefault();

@@ -8,20 +8,22 @@ function VirtualizedOptionList({
   items,
   ariaBusy,
   ariaLabel,
+  className = "",
   emptyMessage,
   isActive = true,
   renderItem,
   resetKey,
+  rowHeight = ROW_HEIGHT,
 }) {
   const containerRef = useRef(null);
   const previousResetKey = useRef(resetKey);
   const resetPending = useRef(false);
   const [scrollTop, setScrollTop] = useState(0);
   // Keep a small buffer above and below the viewport so scrolling does not expose blank rows.
-  const visibleStart = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN_ROWS);
+  const visibleStart = Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN_ROWS);
   const visibleEnd = Math.min(
     items.length,
-    Math.ceil(scrollTop / ROW_HEIGHT) + VIEWPORT_ROWS + OVERSCAN_ROWS,
+    Math.ceil(scrollTop / rowHeight) + VIEWPORT_ROWS + OVERSCAN_ROWS,
   );
 
   useLayoutEffect(() => {
@@ -46,7 +48,7 @@ function VirtualizedOptionList({
   return (
     <div
       ref={containerRef}
-      className="subclass-options virtualized-options"
+      className={`subclass-options virtualized-options${className ? ` ${className}` : ""}`}
       role="group"
       aria-label={ariaLabel}
       aria-busy={ariaBusy}
@@ -56,7 +58,7 @@ function VirtualizedOptionList({
         className="virtualized-options-content"
         style={{
           height: items.length > 0
-            ? `calc(${(items.length - 1) * ROW_HEIGHT}px + var(--virtualized-option-height))`
+            ? `calc(${(items.length - 1) * rowHeight}px + var(--virtualized-option-height))`
             : "0px",
         }}
       >
@@ -64,7 +66,7 @@ function VirtualizedOptionList({
           <div
             className="virtualized-option"
             key={item.subClassId ?? item.courseCode}
-            style={{ transform: `translateY(${(visibleStart + index) * ROW_HEIGHT}px)` }}
+            style={{ transform: `translateY(${(visibleStart + index) * rowHeight}px)` }}
           >
             {renderItem(item)}
           </div>

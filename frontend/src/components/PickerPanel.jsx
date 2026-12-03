@@ -51,6 +51,7 @@ function PickerPanel({
   const activeTab = chosenTab ?? (timetable ? "courses" : "settings");
   const [subclassFocusRequest, setSubclassFocusRequest] = useState(null);
   const [expandedWishlistPanel, setExpandedWishlistPanel] = useState("wishlist");
+  const [expandedSettingsPanel, setExpandedSettingsPanel] = useState("timetable");
   const [isCompactLayout, setIsCompactLayout] = useState(
     () => window.matchMedia("(max-width: 760px), (max-height: 700px)").matches,
   );
@@ -186,20 +187,24 @@ function PickerPanel({
 
       <div
         id="picker-panel-settings"
-        className="picker-panel picker-workspace"
+        className="picker-panel picker-settings-panel"
         role="tabpanel"
         aria-labelledby="picker-tab-settings"
         hidden={activeTab !== "settings"}
         tabIndex={0}
       >
-        <div className="subclass-picker picker-settings">
-          <div className="picker-settings-content">
-            <TimetableImport timetable={timetable} summary={timetableSummary}
-              busy={subclassesStatus === "loading"} onImport={onTimetableImport}
-              onClear={onTimetableClear} error={subclassesError} />
-            <SchoolDatesSettings dates={schoolDates} storageError={schoolDatesError} onSave={onSchoolDatesSave} />
-          </div>
-        </div>
+        <TimetableImport timetable={timetable} summary={timetableSummary}
+          busy={subclassesStatus === "loading"} onImport={onTimetableImport}
+          onClear={onTimetableClear} error={subclassesError}
+          isExpanded={expandedSettingsPanel === "timetable"}
+          onToggleExpanded={() => setExpandedSettingsPanel(
+            (panel) => panel === "timetable" ? "school-dates" : "timetable",
+          )} />
+        <SchoolDatesSettings dates={schoolDates} storageError={schoolDatesError} onSave={onSchoolDatesSave}
+          isExpanded={expandedSettingsPanel === "school-dates"}
+          onToggleExpanded={() => setExpandedSettingsPanel(
+            (panel) => panel === "school-dates" ? "timetable" : "school-dates",
+          )} />
       </div>
 
       <div
