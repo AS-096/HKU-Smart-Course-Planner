@@ -18,6 +18,10 @@ docker compose down
 
 For local development, run `npm install` and `npm run dev` in `frontend`. Maintain the static course catalog in `frontend/src/data/courses.json`; timetable offerings and sessions are supplied by the user's Excel import.
 
+## GitHub Pages
+
+The frontend is deployed to GitHub Pages automatically when changes are pushed to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The Pages build uses the repository path while the Docker build continues to serve from the site root.
+
 # How to Use
 
 ## Basic Functions
