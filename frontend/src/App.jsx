@@ -9,9 +9,13 @@ import staticCatalog from "./data/courses.json";
 import subclassesToTimetableCourses from "./utils/subclassesToTimetableCourses";
 import { addAuditCourses } from "./utils/auditSelections";
 import { withRequirementOptions } from "./utils/requirementCredits";
+import {
+  smartSelectCandidates,
+  wishlistAfterManualSelection,
+  wishlistAfterSmartSelect,
+} from "./utils/wishlist";
 import { mergeTimetable, parseTimetableFile, reconcileSubclasses } from "./utils/timetableImport";
 import { readTimetable, writeTimetable, clearTimetable } from "./utils/timetableStorage";
-import { selectCoursesForPlan } from "./utils/smartSelect";
 import { defaultSchoolDates, readSchoolDates, writeSchoolDates } from "./utils/schoolDates";
 import {
   emptyPlannerState,
@@ -51,11 +55,12 @@ function loadSchoolDates() {
 function App() {
   const [initialPlannerState] = useState(loadPlannerState);
   const [schoolDatesState, setSchoolDatesState] = useState(loadSchoolDates);
-  // Every chosen course lives here with an `inPlan` flag; only planned courses reach the timetable.
   const [courseChoices, setCourseChoices] = useState(initialPlannerState.courseChoices);
   const courseChoicesRef = useRef(courseChoices);
   courseChoicesRef.current = courseChoices;
   const [selectedSubclasses, setSelectedSubclasses] = useState(initialPlannerState.selectedSubclasses);
+  const [wishlistedSubclasses, setWishlistedSubclasses] = useState(initialPlannerState.wishlistedSubclasses);
+  const [previewPlan, setPreviewPlan] = useState(null);
   const [lockedCourseCodes, setLockedCourseCodes] = useState(
     () => new Set(initialPlannerState.lockedCourseCodes),
   );
@@ -71,14 +76,12 @@ function App() {
   const [alwaysShowMobilePreview, setAlwaysShowMobilePreview] = useState(false);
   const [mobilePreviewPosition, setMobilePreviewPosition] = useState(null);
   const [mobilePreviewSize, setMobilePreviewSize] = useState(null);
-  // Choosing a subclass is enough to enter the plan unless the wishlist option is switched off.
-  const [autoAddToPlan, setAutoAddToPlan] = useState(initialPlannerState.autoAddToPlan);
   const [plannerStorageError, setPlannerStorageError] = useState(initialPlannerState.error);
   const initialPlannerSelection = useRef({
     courseChoices,
     selectedSubclasses,
+    wishlistedSubclasses,
     lockedCourseCodes,
-    autoAddToPlan,
     completedCourseCodes,
     manualRequirements,
     auditRequirements,
@@ -97,6 +100,8 @@ function App() {
   const [timetableNotice, setTimetableNotice] = useState("");
   const selectedSubclassesRef = useRef(selectedSubclasses);
   selectedSubclassesRef.current = selectedSubclasses;
+  const wishlistedSubclassesRef = useRef(wishlistedSubclasses);
+  wishlistedSubclassesRef.current = wishlistedSubclasses;
   const lockedCourseCodesRef = useRef(lockedCourseCodes);
   lockedCourseCodesRef.current = lockedCourseCodes;
 
@@ -152,8 +157,8 @@ function App() {
       initialPlannerState.error &&
       courseChoices === initial.courseChoices &&
       selectedSubclasses === initial.selectedSubclasses &&
+      wishlistedSubclasses === initial.wishlistedSubclasses &&
       lockedCourseCodes === initial.lockedCourseCodes &&
-      autoAddToPlan === initial.autoAddToPlan &&
       completedCourseCodes === initial.completedCourseCodes &&
       manualRequirements === initial.manualRequirements &&
       auditRequirements === initial.auditRequirements
@@ -164,8 +169,8 @@ function App() {
       writePlannerState(window.localStorage, {
         courseChoices,
         selectedSubclasses,
+        wishlistedSubclasses,
         lockedCourseCodes,
-        autoAddToPlan,
         completedCourseCodes,
         manualRequirements,
         auditRequirements,
@@ -176,7 +181,6 @@ function App() {
       setPlannerStorageError("Course selections could not be saved in this browser.");
     }
   }, [
-    autoAddToPlan,
     auditRequirements,
     completedCourseCodes,
     courseChoices,
@@ -184,22 +188,34 @@ function App() {
     lockedCourseCodes,
     manualRequirements,
     selectedSubclasses,
+    wishlistedSubclasses,
     subclassesStatus,
   ]);
 
   const applyTimetable = useCallback((nextTimetable) => {
     const next = mergeTimetable(staticCatalog, nextTimetable);
     const reconciled = reconcileSubclasses(selectedSubclassesRef.current, next.subclasses);
+    const reconciledWishlist = reconcileSubclasses(wishlistedSubclassesRef.current, next.subclasses);
+    const automaticIds = new Set(reconcileSubclasses(
+      wishlistedSubclassesRef.current.filter((subclass) => subclass.smartSelectAdded),
+      next.subclasses,
+    ).map((subclass) => subclass.subClassId));
+    const selectedIds = new Set(reconciled.map((subclass) => subclass.subClassId));
     const codes = new Set(reconciled.map((subclass) => subclass.courseCode));
     const dropped = selectedSubclassesRef.current.length - reconciled.length;
     const catalogByCode = new Map(next.courses.map((course) => [course.courseCode, course]));
     setTimetable(nextTimetable);
     setSelectedSubclasses(reconciled);
+    setWishlistedSubclasses(reconciledWishlist
+      .filter((subclass) => !automaticIds.has(subclass.subClassId) || selectedIds.has(subclass.subClassId))
+      .map((subclass) => automaticIds.has(subclass.subClassId)
+        ? { ...subclass, smartSelectAdded: true }
+        : subclass));
+    setPreviewPlan(null);
     setLockedCourseCodes(new Set([...lockedCourseCodesRef.current].filter((code) => codes.has(code))));
     setCourseChoices((choices) => choices.map((choice) => {
       const course = catalogByCode.get(choice.courseCode);
-      return { ...choice, ...(course ? { ...course, isKnownCourse: true } : { isKnownCourse: false, offeredSemesters: [], availabilityKnown: Boolean(nextTimetable) }),
-        inPlan: choice.inPlan && codes.has(choice.courseCode) };
+      return { ...choice, ...(course ? { ...course, isKnownCourse: true } : { isKnownCourse: false, offeredSemesters: [], availabilityKnown: Boolean(nextTimetable) }) };
     }));
     setPreviewSubclass(null);
     setTimetableNotice(dropped ? `${dropped} saved subclass selection(s) no longer match the timetable; their courses remain on your wishlist.` : "");
@@ -305,10 +321,6 @@ function App() {
     handleBlockedTimesChange(blockedTimes.filter((_item, itemIndex) => itemIndex !== index));
   }, [blockedTimes, handleBlockedTimesChange]);
 
-  const plannedCourseCodes = useMemo(
-    () => courseChoices.filter((course) => course.inPlan).map((course) => course.courseCode),
-    [courseChoices],
-  );
   // Course checkboxes stay ticked once a course is wishlisted and after it moves into the plan.
   const activeCourseCodes = useMemo(
     () => courseChoices.map((course) => course.courseCode),
@@ -328,6 +340,9 @@ function App() {
   const dropSubclassesFor = useCallback((courseCodes) => {
     const dropped = new Set(courseCodes);
     setSelectedSubclasses((subclasses) =>
+      subclasses.filter((subclass) => !dropped.has(subclass.courseCode)),
+    );
+    setWishlistedSubclasses((subclasses) =>
       subclasses.filter((subclass) => !dropped.has(subclass.courseCode)),
     );
   }, []);
@@ -371,75 +386,37 @@ function App() {
     });
   }, []);
 
-  // Smart select preserves locked subclasses as fixed placements and fills the remaining
-  // room using the chosen mode; other courses that miss out leave the plan.
-  const handleSmartSelect = useCallback(({
-    semester1Limit,
-    semester2Limit,
-    considerPrerequisites = false,
-    mode = "priority",
-  }) => {
-    const { selections } = selectCoursesForPlan({
-      courses: withRequirementOptions(courseChoices, auditRequirements, manualRequirements),
-      subclasses,
-      blockedTimes,
-      auditRequirements,
-      lockedSubclasses: selectedSubclasses.filter((subclass) =>
-        lockedCourseCodes.has(subclass.courseCode),
-      ),
-      semester1Limit,
-      semester2Limit,
-      considerPrerequisites,
-      completedCourses: completedCourseCodes,
-      mode,
-    });
-
-    const chosenByCourse = new Map(
-      selections
-        .filter((selection) => !lockedCourseCodes.has(selection.courseCode))
-        .map((selection) => [selection.courseCode, selection.subclass]),
-    );
-    const selectedCourseCodes = new Set(
-      selections.map((selection) => selection.courseCode),
-    );
-
-    setSelectedSubclasses((current) => [
-      ...current.filter(
-        (subclass) =>
-          lockedCourseCodes.has(subclass.courseCode) ||
-          !chosenByCourse.has(subclass.courseCode),
-      ),
-      ...chosenByCourse.values(),
-    ]);
-    setCourseChoices((choices) =>
-      choices.map((choice) => ({
-        ...choice,
-        inPlan: selectedCourseCodes.has(choice.courseCode),
-      })),
-    );
-    setPreviewSubclass(null);
-
-    return { selectedCount: selections.length, wishlistCount: courseChoices.length };
-  }, [
+  const smartSelectData = useMemo(() => ({
+    courses: withRequirementOptions(courseChoices, auditRequirements, manualRequirements),
+    subclasses: smartSelectCandidates(courseChoices, subclasses, wishlistedSubclasses),
     blockedTimes,
-    completedCourseCodes,
-    courseChoices,
-    lockedCourseCodes,
-    manualRequirements,
     selectedSubclasses,
-    subclasses,
-  ]);
+    lockedCourseCodes: [...lockedCourseCodes],
+    completedCourses: completedCourseCodes,
+  }), [courseChoices, auditRequirements, manualRequirements, subclasses, wishlistedSubclasses, blockedTimes,
+    selectedSubclasses, lockedCourseCodes, completedCourseCodes]);
+
+  const handleApplyPlan = useCallback((selections) => {
+    const next = selections.map((selection) => selection.subclass);
+    setSelectedSubclasses(next);
+    setWishlistedSubclasses((current) => wishlistAfterSmartSelect(current, next));
+    setLockedCourseCodes((current) => new Set(next.filter((subclass) =>
+      current.has(subclass.courseCode) || !selectedSubclasses.some((old) =>
+        old.subClassId === subclass.subClassId),
+    ).map((subclass) => subclass.courseCode)));
+    setPreviewPlan(null);
+    setPreviewSubclass(null);
+  }, [selectedSubclasses]);
 
   const handleClearCourses = useCallback(() => {
     setCourseChoices([]);
     setSelectedSubclasses([]);
+    setWishlistedSubclasses([]);
     setLockedCourseCodes(new Set());
     setPreviewSubclass(null);
   }, []);
 
   const handleCourseLockToggle = useCallback((courseCode) => {
-    const choice = courseChoices.find((course) => course.courseCode === courseCode);
-    if (!choice?.inPlan && !lockedCourseCodes.has(courseCode)) return;
     if (!selectedSubclasses.some((subclass) => subclass.courseCode === courseCode)) return;
 
     setLockedCourseCodes((locked) => {
@@ -448,84 +425,40 @@ function App() {
       else next.add(courseCode);
       return next;
     });
-  }, [courseChoices, lockedCourseCodes, selectedSubclasses]);
+  }, [selectedSubclasses]);
 
-  // Picking a subclass can replace or clear the one a planned course depends on, so any course
-  // left without a subclass falls back out of the plan.
   const handleSubclassSelectionChange = useCallback((nextSubclasses) => {
     const previousByCourse = new Map(
       selectedSubclasses.map((subclass) => [subclass.courseCode, subclass.subClassId]),
     );
-    // Only the course whose subclass was just picked joins the plan on its own; a course the
-    // user parked by hand stays parked until they touch it again.
-    const changedCourses = new Set(
-      nextSubclasses
-        .filter((subclass) => previousByCourse.get(subclass.courseCode) !== subclass.subClassId)
-        .map((subclass) => subclass.courseCode),
-    );
-
+    const additions = nextSubclasses.filter((subclass) =>
+      previousByCourse.get(subclass.courseCode) !== subclass.subClassId);
     setSelectedSubclasses(nextSubclasses);
-
+    setWishlistedSubclasses((current) =>
+      wishlistAfterManualSelection(current, nextSubclasses, additions));
     const coursesWithSubclass = new Set(nextSubclasses.map((subclass) => subclass.courseCode));
     setLockedCourseCodes((locked) =>
-      new Set([...locked].filter((courseCode) => coursesWithSubclass.has(courseCode))),
-    );
-    setCourseChoices((choices) =>
-      choices.map((course) => {
-        if (!coursesWithSubclass.has(course.courseCode)) {
-          return course.inPlan ? { ...course, inPlan: false } : course;
-        }
-
-        return autoAddToPlan &&
-          changedCourses.has(course.courseCode) &&
-          !course.inPlan
-          ? { ...course, inPlan: true }
-          : course;
-      }),
-    );
-  }, [autoAddToPlan, selectedSubclasses]);
-
-  // Switching the option on pulls in every wishlisted course that already has a subclass.
-  const handleAutoAddToPlanChange = useCallback((nextEnabled) => {
-    setAutoAddToPlan(nextEnabled);
-    if (!nextEnabled) return;
-
-    const coursesWithSubclass = new Set(selectedSubclasses.map((subclass) => subclass.courseCode));
-    setCourseChoices((choices) =>
-      choices.map((course) =>
-        coursesWithSubclass.has(course.courseCode) &&
-        !course.inPlan
-          ? { ...course, inPlan: true }
-          : course,
-      ),
+      new Set([...locked].filter((courseCode) => coursesWithSubclass.has(courseCode))
+        .concat(additions.map((subclass) => subclass.courseCode))),
     );
   }, [selectedSubclasses]);
 
-  // A wishlist checkbox means "in plan": ticking commits the course to the timetable, which
-  // is only possible once a subclass has been picked for it.
-  const handlePlanToggle = useCallback((courseCode) => {
-    const choice = courseChoices.find((course) => course.courseCode === courseCode);
-    if (!choice) return;
-
-    const hasSubclass = selectedSubclasses.some((subclass) => subclass.courseCode === courseCode);
-    const nextInPlan = choice.inPlan ? false : hasSubclass;
-    if (nextInPlan === choice.inPlan) return;
-
-    if (!nextInPlan) {
-      setLockedCourseCodes((locked) => {
-        if (!locked.has(courseCode)) return locked;
-        const next = new Set(locked);
-        next.delete(courseCode);
-        return next;
-      });
+  const handleWishlistSubclassToggle = useCallback((subclass) => {
+    if (wishlistedSubclasses.some((item) => item.subClassId === subclass.subClassId)) {
+      setWishlistedSubclasses((current) => current.filter((item) => item.subClassId !== subclass.subClassId));
+      setSelectedSubclasses((current) => current.filter((item) => item.subClassId !== subclass.subClassId));
+      if (selectedSubclasses.some((item) => item.subClassId === subclass.subClassId)) {
+        setLockedCourseCodes((current) => {
+          const next = new Set(current);
+          next.delete(subclass.courseCode);
+          return next;
+        });
+      }
+    } else {
+      setWishlistedSubclasses((current) => [...current, subclass]);
     }
+  }, [wishlistedSubclasses, selectedSubclasses]);
 
-    setCourseChoices((choices) =>
-      choices.map((course) =>
-        course.courseCode === courseCode ? { ...course, inPlan: nextInPlan } : course,
-      ),
-    );
-  }, [courseChoices, selectedSubclasses]);
   const handleAuditData = useCallback(async (auditResult) => {
     const requiredCodes = auditResult.selectedCourseCodes || [];
     const requiredSet = new Set(requiredCodes);
@@ -599,25 +532,27 @@ function App() {
     handleManualCoursesChange(group.courses.filter((code) => !previous?.courses.includes(code)), true);
   }, [handleManualCoursesChange, manualRequirements]);
 
-  // Only planned courses reach the timetable, each through its chosen subclass.
   const plannedSubclasses = useMemo(() => {
     if (!timetable || subclassesStatus !== "ready") return [];
-    const plannedCodes = new Set(plannedCourseCodes);
-    return selectedSubclasses.filter((subclass) =>
-      plannedCodes.has(subclass.courseCode),
-    );
-  }, [plannedCourseCodes, selectedSubclasses, subclassesStatus, timetable]);
+    return selectedSubclasses;
+  }, [selectedSubclasses, subclassesStatus, timetable]);
   const timetableSemester = String(previewSubclass?.semester ?? semester);
   const timetableSubclasses = useMemo(
     () =>
-      plannedSubclasses.filter(
+      (previewPlan ?? plannedSubclasses).filter(
         (subclass) => String(subclass.semester) === timetableSemester,
       ),
-    [plannedSubclasses, timetableSemester],
+    [plannedSubclasses, previewPlan, timetableSemester],
   );
   const courses = useMemo(
     () => subclassesToTimetableCourses(timetableSubclasses),
     [timetableSubclasses],
+  );
+  const exportCourses = useMemo(
+    () => subclassesToTimetableCourses(
+      plannedSubclasses.filter((subclass) => String(subclass.semester) === timetableSemester),
+    ),
+    [plannedSubclasses, timetableSemester],
   );
 
   const previewCourses = useMemo(
@@ -664,7 +599,7 @@ function App() {
         <div className="schedule-layout">
           <div className="picker-column">
             <PickerPanel
-              semester={timetableSemester}
+              semester={semester}
               subclasses={subclasses}
               subclassesStatus={subclassesStatus}
               subclassesError={subclassesError}
@@ -679,18 +614,19 @@ function App() {
               onSchoolDatesSave={handleSchoolDatesSave}
               blockedTimes={blockedTimes}
               activeCourseCodes={activeCourseCodes}
-              wishlistCourses={timetable ? courseChoices : courseChoices.map((course) => ({ ...course, inPlan: false }))}
+              wishlistCourses={courseChoices}
               selectedSubclasses={timetable ? selectedSubclasses : []}
+              wishlistedSubclasses={timetable ? wishlistedSubclasses : []}
               lockedCourseCodes={lockedCourseCodes}
               blockedCourseCodes={blockedCourseCodes}
-              autoAddToPlan={autoAddToPlan}
-              onAutoAddToPlanChange={handleAutoAddToPlanChange}
               onCourseToggle={handleCourseToggle}
               onClearCourses={handleClearCourses}
-              onPlanToggle={handlePlanToggle}
               onCourseLockToggle={handleCourseLockToggle}
               onCourseReorder={handleCourseReorder}
-              onSmartSelect={handleSmartSelect}
+              smartSelectData={smartSelectData}
+              onApplyPlan={handleApplyPlan}
+              onPreviewPlan={setPreviewPlan}
+              onWishlistSubclassToggle={handleWishlistSubclassToggle}
               activePreview={previewSubclass}
               onSubclassPreviewChange={setPreviewSubclass}
               onPinnedPreviewChange={setMobilePreviewOpen}
@@ -699,6 +635,8 @@ function App() {
           </div>
           <Timetable
             courses={courses}
+            exportCourses={exportCourses}
+            isPlanPreview={previewPlan !== null}
             previewCourses={previewCourses}
             collisionCourses={collisionCourses}
             blockedTimes={timetableBlockedTimes}

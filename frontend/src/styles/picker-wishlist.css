@@ -1,4 +1,4 @@
-/* Wishlist rows split their targets: the checkbox toggles the plan, the row jumps to subclasses. */
+/* Wishlist rows open subclass choices while keeping remove and reorder actions separate. */
 .wishlist-row-button {
   display: grid;
   width: 100%;
@@ -32,6 +32,43 @@
   cursor: not-allowed;
 }
 
+.wishlist-row-button .wishlist-course-code {
+  display: flex;
+  min-width: 0;
+  flex-wrap: nowrap;
+  column-gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.wishlist-row-button .wishlist-course-name {
+  flex: none;
+}
+
+.wishlist-row-button .wishlist-course-summary {
+  min-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wishlist-row-button .wishlist-course-name {
+  margin-left: 0;
+  color: inherit;
+  font-weight: inherit;
+}
+
+@media (max-width: 400px) {
+  .wishlist-row-button .wishlist-course-code {
+    flex-wrap: wrap;
+  }
+
+  .wishlist-row-button .wishlist-course-summary {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+
 /* Keep row navigation in the middle and independent actions together at the right edge. */
 .course-wishlist .subclass-option.wishlist-row {
   position: relative;
@@ -52,10 +89,164 @@
   flex: none;
 }
 
+.course-wishlist .subclass-options {
+  grid-auto-rows: auto;
+}
+
+.wishlist-subclasses:not([hidden]) {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0.3rem 0.25rem 1.4rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid #bfd4c2;
+}
+
+.wishlist-subclass-empty {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  color: #526257;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.wishlist-subclass {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.25rem 0.45rem 0.25rem 0.65rem;
+  border: 1px solid #d5e4d7;
+  border-radius: 9px;
+  background: #f7fbf7;
+  color: #435b4a;
+  font-size: 0.85rem;
+}
+
+.wishlist-subclass:hover,
+.wishlist-subclass:focus-within {
+  border-color: #9cbea3;
+  background: #edf6ee;
+}
+
+.wishlist-subclass-details {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.wishlist-subclass-details strong {
+  color: #23543b;
+}
+
+.wishlist-subclass-details > span {
+  overflow: hidden;
+  color: #526257;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wishlist-subclass .wishlist-lock-toggle:hover {
+  background: #fbe9e7;
+  color: #922f27;
+}
+
+.picker-column .subclass-picker.selected-subclasses .subclass-option.selected-subclass-row {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 0.3rem;
+  cursor: default;
+}
+
+.subclass-picker:not(.course-picker):not(.course-wishlist):not(.selected-subclasses) .subclass-option {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem;
+}
+
+.subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option-label {
+  grid-column: 1;
+}
+
+.subclass-heart {
+  display: grid;
+  width: 2rem;
+  height: 2.5rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #526257;
+  cursor: pointer;
+}
+
+.subclass-heart[aria-pressed="true"] {
+  color: #b83e52;
+}
+
+.subclass-heart svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.subclass-heart:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .subclass-picker:not(.course-picker):not(.course-wishlist):not(.selected-subclasses) .subclass-option {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .subclass-picker:not(.course-picker):not(.course-wishlist):not(.selected-subclasses) .subclass-option > .subclass-preview-button {
+    grid-column: 3;
+  }
+}
+
 .wishlist-row-actions {
   display: flex;
   align-items: center;
   gap: 0.1rem;
+}
+
+.wishlist-expand-toggle {
+  display: grid;
+  width: 2rem;
+  height: 2.5rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #526257;
+  cursor: pointer;
+}
+
+.wishlist-expand-toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 160ms ease;
+}
+
+.wishlist-expand-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.wishlist-expand-toggle:hover {
+  background: rgba(22, 128, 60, 0.12);
+  color: #14532d;
+}
+
+.wishlist-expand-toggle:focus-visible {
+  outline: 3px solid #79b8e2;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wishlist-expand-toggle svg {
+    transition: none;
+  }
 }
 
 .wishlist-lock-toggle {

@@ -173,11 +173,19 @@
 }
 
 .manual-group-courses,
-.manual-selected-courses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+.manual-selected-courses,
+.audit-course-codes {
+  --course-min-width: 90px;
+  --course-gap: 12px;
+  display: grid;
+  width: min(100%, calc(var(--course-count) * (var(--course-min-width) + var(--course-gap)) - var(--course-gap)));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--course-min-width)), 1fr));
+  gap: 10px var(--course-gap);
   margin-top: 0.45rem;
+}
+
+.manual-selected-courses {
+  --course-min-width: 100px;
 }
 
 .manual-course-count-tag {
@@ -193,6 +201,7 @@
 .manual-course-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.35rem;
   padding: 0.28rem 0.6rem;
   border: 1px solid #b8cdbd;
@@ -999,14 +1008,12 @@
 }
 
 .audit-course-codes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
   margin: 0.45rem 0 0;
 }
 
 .audit-course-option {
   display: inline-flex;
+  min-width: 0;
   min-height: 1.6rem;
   align-items: center;
   gap: 0.15rem;
@@ -1050,7 +1057,9 @@
 }
 
 .audit-course-code {
+  min-width: 0;
   min-height: 1.35rem;
+  flex: 1 1 auto;
   padding: 0 0.1rem;
   border: 0;
   background: transparent;
@@ -1059,6 +1068,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #526257;
+  text-align: left;
   cursor: pointer;
 }
 

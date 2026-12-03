@@ -10,11 +10,10 @@ function defaultFilters(semester) {
   };
 }
 
-function useAvailabilityFilters(semester, { initiallyShowBothAndLock = false } = {}) {
+function useAvailabilityFilters(semester) {
   const [filters, setFilters] = useState(() => ({
     ...defaultFilters(semester),
-    ...(initiallyShowBothAndLock ? { semester1: true, semester2: true } : {}),
-    locked: initiallyShowBothAndLock,
+    locked: false,
   }));
 
   useEffect(() => {

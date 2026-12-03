@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import CoursePicker from "./CoursePicker";
 import CourseWishlist from "./CourseWishlist";
 import SmartSelect from "./SmartSelect";
+import SelectedSubclasses from "./SelectedSubclasses";
 import SubclassPicker from "./SubclassPicker";
 import TimetableImport from "./TimetableImport";
 import SchoolDatesSettings from "./SchoolDatesSettings";
@@ -12,7 +13,30 @@ const TABS = [
   { key: "courses", id: "picker-tab-courses", panelId: "picker-panel-courses", label: "Courses" },
   { key: "subclasses", id: "picker-tab-subclasses", panelId: "picker-panel-subclasses", label: "Subclasses" },
   { key: "wishlist", id: "picker-tab-wishlist", panelId: "picker-panel-wishlist", label: "Wishlist" },
+  { key: "selected", id: "picker-tab-selected", panelId: "picker-panel-selected", label: "Selected" },
+  { key: "smart-select", id: "picker-tab-smart-select", panelId: "picker-panel-smart-select", label: "Smart Select" },
 ];
+
+function TabIcon({ tab }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {tab === "settings" && <><path d="M4 7h4m4 0h8M4 17h8m4 0h4" /><circle cx="10" cy="7" r="2" /><circle cx="14" cy="17" r="2" /></>}
+      {tab === "courses" && <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z" /><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" /></>}
+      {tab === "subclasses" && (
+        <g strokeWidth="1.4">
+          <path d="M4 2v17.5h4M4 12h4M4 4.5h4" />
+          <path d="M10 3.25A1.25 1.25 0 0 1 11.25 2H21v5h-9.75A1.25 1.25 0 0 1 10 5.75zM10 5.75a1.25 1.25 0 0 1 1.25-1.25H21" />
+          <path d="M10 10.75a1.25 1.25 0 0 1 1.25-1.25H21v5h-9.75A1.25 1.25 0 0 1 10 13.25zM10 13.25A1.25 1.25 0 0 1 11.25 12H21" />
+          <path d="M10 18.25A1.25 1.25 0 0 1 11.25 17H21v5h-9.75A1.25 1.25 0 0 1 10 20.75zM10 20.75a1.25 1.25 0 0 1 1.25-1.25H21" />
+        </g>
+      )}
+      {tab === "wishlist" && <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />}
+      {tab === "selected" && <><rect x="4" y="4" width="16" height="17" rx="2" /><path d="M8 3v3M16 3v3M4 9h16m-12 5 2.5 2.5L16 11" /></>}
+      {tab === "smart-select" && <><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4M22 5h-4M4 17v2M5 18H3" /></>}
+    </svg>
+  );
+}
 
 function PickerPanel({
   semester,
@@ -33,15 +57,16 @@ function PickerPanel({
   activeCourseCodes,
   wishlistCourses,
   selectedSubclasses,
+  wishlistedSubclasses,
   lockedCourseCodes,
-  autoAddToPlan,
-  onAutoAddToPlanChange,
   onCourseToggle,
   onClearCourses,
-  onPlanToggle,
   onCourseLockToggle,
   onCourseReorder,
-  onSmartSelect,
+  smartSelectData,
+  onApplyPlan,
+  onPreviewPlan,
+  onWishlistSubclassToggle,
   activePreview,
   onSubclassPreviewChange,
   onPinnedPreviewChange,
@@ -50,19 +75,7 @@ function PickerPanel({
   const [chosenTab, setChosenTab] = useState(null);
   const activeTab = chosenTab ?? (timetable ? "courses" : "settings");
   const [subclassFocusRequest, setSubclassFocusRequest] = useState(null);
-  const [expandedWishlistPanel, setExpandedWishlistPanel] = useState("wishlist");
   const [expandedSettingsPanel, setExpandedSettingsPanel] = useState("timetable");
-  const [isCompactLayout, setIsCompactLayout] = useState(
-    () => window.matchMedia("(max-width: 760px), (max-height: 700px)").matches,
-  );
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 760px), (max-height: 700px)");
-    const updateIsCompactLayout = (event) => setIsCompactLayout(event.matches);
-
-    mediaQuery.addEventListener("change", updateIsCompactLayout);
-    return () => mediaQuery.removeEventListener("change", updateIsCompactLayout);
-  }, []);
 
   useEffect(() => {
     if (subclassesStatus !== "loading") {
@@ -70,22 +83,11 @@ function PickerPanel({
     }
   }, [subclassesStatus, timetable]);
 
-  function toggleWishlistPanel(panel) {
-    if (isCompactLayout) {
-      setExpandedWishlistPanel((expanded) =>
-        expanded === panel
-          ? panel === "wishlist" ? "smart-select" : "wishlist"
-          : panel,
-      );
-    }
-  }
-
-  const isWishlistExpanded = !isCompactLayout || expandedWishlistPanel === "wishlist";
-  const isSmartSelectExpanded = !isCompactLayout || expandedWishlistPanel === "smart-select";
-
   function selectTab(tabKey) {
+    if (tabKey === activeTab) return;
     function updateTab() {
       setChosenTab(tabKey);
+      onPreviewPlan(null);
       // Subclass previews belong to the panel they were started from.
       onSubclassPreviewChange(null);
       onPinnedPreviewChange(false);
@@ -132,7 +134,7 @@ function PickerPanel({
   return (
     <>
       <div
-        className={`picker-tabs picker-tabs-${activeTab}`}
+        className="picker-tabs"
         role="tablist"
         aria-label="Course planning tools"
         onKeyDown={handleTabKeyDown}
@@ -145,20 +147,13 @@ function PickerPanel({
             role="tab"
             aria-selected={activeTab === tab.key}
             aria-controls={tab.panelId}
-            aria-label={tab.key === "settings" ? tab.label : undefined}
-            title={tab.key === "settings" ? tab.label : undefined}
-            className={tab.key === "settings" ? "picker-tab-settings" : undefined}
+            aria-label={tab.label}
+            title={tab.label}
             tabIndex={activeTab === tab.key ? 0 : -1}
             onClick={() => selectTab(tab.key)}
           >
-            {tab.key === "settings" ? (
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 7h4m4 0h8M4 17h8m4 0h4" />
-                <circle cx="10" cy="7" r="2" />
-                <circle cx="14" cy="17" r="2" />
-              </svg>
-            ) : tab.label}
+            <TabIcon tab={tab.key} />
+            <span className="picker-tab-label"><span>{tab.label}</span></span>
           </button>
         ))}
       </div>
@@ -224,11 +219,13 @@ function PickerPanel({
           isActive={activeTab === "subclasses"}
           pickedCourseCodes={activeCourseCodes}
           selectedSubclasses={selectedSubclasses}
+          wishlistedSubclasses={wishlistedSubclasses}
           focusRequest={subclassFocusRequest}
           activePreview={activePreview}
           onPreviewChange={onSubclassPreviewChange}
           onPinnedPreviewChange={onPinnedPreviewChange}
           onSelectionChange={onSubclassSelectionChange}
+          onWishlistSubclassToggle={onWishlistSubclassToggle}
         />
       </div>
 
@@ -242,27 +239,36 @@ function PickerPanel({
       >
         <CourseWishlist
           courses={wishlistCourses}
-          isExpanded={isWishlistExpanded}
-          isCompactLayout={isCompactLayout}
-          onToggleExpanded={() => toggleWishlistPanel("wishlist")}
-          activeSemester={semester}
-          selectedSubclasses={selectedSubclasses}
-          lockedCourseCodes={lockedCourseCodes}
+          wishlistedSubclasses={wishlistedSubclasses}
           blockedCourseCodes={blockedCourseCodes}
-          autoAddToPlan={autoAddToPlan}
-          onAutoAddToPlanChange={onAutoAddToPlanChange}
-          onPlanToggle={onPlanToggle}
-          onCourseLockToggle={onCourseLockToggle}
+          isActive={activeTab === "wishlist"}
+          onPreviewChange={onSubclassPreviewChange}
+          onRemoveCourse={onCourseToggle}
+          onWishlistSubclassToggle={onWishlistSubclassToggle}
           onReorderCourse={onCourseReorder}
           onShowSubclasses={handleShowSubclasses}
         />
-        <SmartSelect
-          isExpanded={isSmartSelectExpanded}
-          isCompactLayout={isCompactLayout}
-          onToggleExpanded={() => toggleWishlistPanel("smart-select")}
-          onSmartSelect={onSmartSelect}
-          disabled={!timetableReady}
-        />
+      </div>
+
+      <div id="picker-panel-selected" className="picker-panel picker-workspace" role="tabpanel"
+        aria-labelledby="picker-tab-selected" hidden={activeTab !== "selected"} tabIndex={0}>
+        <SelectedSubclasses subclasses={selectedSubclasses} lockedCourseCodes={lockedCourseCodes}
+          onLockToggle={onCourseLockToggle}
+          onRemove={(subclass) => onSubclassSelectionChange(
+            selectedSubclasses.filter((item) => item.subClassId !== subclass.subClassId),
+          )} />
+      </div>
+
+      <div
+        id="picker-panel-smart-select"
+        className="picker-panel picker-smart-select-panel"
+        role="tabpanel"
+        aria-labelledby="picker-tab-smart-select"
+        hidden={activeTab !== "smart-select"}
+        tabIndex={0}
+      >
+        <SmartSelect data={smartSelectData} onApplyPlan={onApplyPlan} onPreviewPlan={onPreviewPlan}
+          isActive={activeTab === "smart-select"} disabled={!timetableReady} />
       </div>
 
     </>

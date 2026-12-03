@@ -35,8 +35,8 @@ import { subclassConflictsWithBlockedTimes } from "./timeBlocking.js";
  *    most optimistic completion cannot beat the best plan found so far. The schedule modes
  *    also add back the idle time already on the timetable, since filling a gap is the one
  *    way future courses can improve the schedule score.
- * 4. The search returns early once it reaches the total score of the whole wishlist, which
- *    is the best any plan could do.
+ * 4. Single-result searches can stop at the theoretical maximum. Multi-result searches
+ *    continue until the top results are established or the search limit is reached.
  *
  * Modes
  * -----
@@ -240,8 +240,7 @@ function toLimit(value) {
 // - when prerequisites are being considered, semester 1 subclasses are dropped unless the
 //   course's prerequisites are already met, because nothing planned alongside it can meet
 //   them in time;
-// - subclasses that occupy the exact same semester and times lead to identical plans, so
-//   they collapse into a single placement.
+// - single-result searches collapse subclasses with identical timetable blocks.
 function buildPlacements(
   course,
   subclassesByCourse,
@@ -249,6 +248,7 @@ function buildPlacements(
   limits,
   lockedSubclass,
   semester1Allowed = true,
+  distinctSubclasses = false,
 ) {
   const seen = new Set();
   const placements = [];
@@ -274,7 +274,7 @@ function buildPlacements(
       semester,
       ...blocks.map((block) => `${block.day} ${block.startTime}-${block.endTime}`).sort(),
     ].join("|");
-    if (seen.has(key)) continue;
+    if (!distinctSubclasses && seen.has(key)) continue;
 
     seen.add(key);
     placements.push({ subclass, semester, blocks });
@@ -328,11 +328,14 @@ export function selectCoursesForPlan({
   considerPrerequisites = false,
   completedCourses = [],
   mode = "priority",
+  maxResults = 1,
+  nodeLimit = SEARCH_NODE_LIMIT,
+  strictFixed = false,
 } = {}) {
   const selectionMode = mode === "balanced" || mode === "compact" ? mode : "priority";
   const scoresSchedule = selectionMode !== "priority";
   const wishlist = Array.isArray(courses) ? courses : [];
-  if (wishlist.length === 0) return { selections: [], score: 0, skipped: [] };
+  if (wishlist.length === 0) return { selections: [], score: 0, skipped: [], results: [], truncated: false };
 
   const limits = {
     "1": toLimit(semester1Limit),
@@ -381,6 +384,7 @@ export function selectCoursesForPlan({
       limits,
       lockedSubclassByCourse.get(course.courseCode),
       !considerPrerequisites || prerequisitesMetUpFront[index],
+      maxResults > 1,
     ),
   );
   const scores = wishlistScores(wishlist);
@@ -423,9 +427,11 @@ export function selectCoursesForPlan({
       ? COMPACT_COURSE_VALUE * Math.min(wishlist.length, limits["1"] + limits["2"])
       : suffixSums[0] * WISHLIST_POINT_SCALE;
 
-  // The empty plan is only a fallback; every non-empty plan found is compared here.
-  let best = null;
+  // The empty plan is only a fallback; every distinct non-empty plan found is compared here.
+  const bestResults = [];
   let visitedNodes = 0;
+  let truncated = false;
+  let fixedError = "";
   const scheduleState = scoresSchedule ? createScheduleState() : null;
 
   // Credits already credited to each requirement group, so a group is never overshot.
@@ -490,13 +496,13 @@ export function selectCoursesForPlan({
     if (!prerequisitesFulfilled(selections)) return;
 
     const score = objectiveScore(wishlistScore, selections, schedule);
-    if (
-      best === null ||
-      score > best.score ||
-      (score === best.score && selections.length < best.selections.length)
-    ) {
-      best = { score, wishlistScore, selections: [...selections] };
-    }
+    const key = selections.map((selection) => `${selection.courseCode}:${selection.subClassId}`).sort().join("|");
+    const existing = bestResults.findIndex((result) => result.key === key);
+    if (existing !== -1 && bestResults[existing].score >= score) return;
+    if (existing !== -1) bestResults.splice(existing, 1);
+    bestResults.push({ key, score, wishlistScore, selections: [...selections] });
+    bestResults.sort((a, b) => b.score - a.score || a.selections.length - b.selections.length || a.key.localeCompare(b.key));
+    if (bestResults.length > maxResults) bestResults.pop();
   }
 
   // Depth-first walk over the wishlist, with the path so far carried in the arguments:
@@ -508,7 +514,7 @@ export function selectCoursesForPlan({
   // Requirement credits live in `usedCredits`, which the whole walk shares.
   function search(index, score, counts, plannedBlocks, selections) {
     visitedNodes += 1;
-    if (visitedNodes > SEARCH_NODE_LIMIT) return;
+    if (visitedNodes > nodeLimit) { truncated = true; return; }
 
     if (lockedCourseIndices.has(index)) {
       search(index + 1, score, counts, plannedBlocks, selections);
@@ -518,7 +524,7 @@ export function selectCoursesForPlan({
     const schedule = scheduleState ? scheduleState.metrics() : null;
     // Every partial path is a legal plan on its own, so it is a candidate as soon as it exists.
     record(score, selections, schedule);
-    if (index >= wishlist.length || (best !== null && best.score === bestPossibleScore)) return;
+    if (index >= wishlist.length || (maxResults === 1 && bestResults[0]?.score === bestPossibleScore)) return;
 
     // Branch and bound: the branch can only still gain scores from rows at or after `index`,
     // and at most `spare` of them fit in the semesters' remaining room.
@@ -542,10 +548,11 @@ export function selectCoursesForPlan({
         + IDLE_MINUTE_PENALTY * schedule.idleMinutes;
     }
 
-    if (best !== null && bound < best.score) return;
+    const worst = bestResults.length >= maxResults ? bestResults[bestResults.length - 1] : null;
+    if (worst !== null && bound < worst.score) return;
     // Completions only add courses, so they can never beat the current best on the
     // fewer-courses tie-break once this branch already holds as many.
-    if (best !== null && bound === best.score && selections.length >= best.selections.length) return;
+    if (maxResults === 1 && worst !== null && bound === worst.score && selections.length >= worst.selections.length) return;
 
     const course = wishlist[index];
     for (const option of placements[index]) {
@@ -582,7 +589,7 @@ export function selectCoursesForPlan({
         counts[option.semester] -= 1;
 
         // The whole wishlist fits, so no other branch can score higher.
-        if (best !== null && best.score === bestPossibleScore) return;
+        if (maxResults === 1 && bestResults[0]?.score === bestPossibleScore) return;
       }
     }
 
@@ -596,7 +603,7 @@ export function selectCoursesForPlan({
 
   function placeLocked(index, score, counts, plannedBlocks, selections) {
     visitedNodes += 1;
-    if (visitedNodes > SEARCH_NODE_LIMIT) return;
+    if (visitedNodes > nodeLimit) { truncated = true; return; }
     if (index >= lockedIndices.length) {
       search(0, score, counts, plannedBlocks, selections);
       return;
@@ -605,13 +612,32 @@ export function selectCoursesForPlan({
     const courseIndex = lockedIndices[index];
     const option = placements[courseIndex][0];
     if (!option) {
+      if (strictFixed) {
+        fixedError = "A fixed subclass is unavailable.";
+        return;
+      }
       placeLocked(index + 1, score, counts, plannedBlocks, selections);
       return;
     }
 
     const chains = requirementChains[courseIndex];
     const fittingChains = chains.filter(chain => chainHasRoom(chain));
-    const creditOptions = fittingChains.length > 0 ? fittingChains : [null];
+    const creditOptions = fittingChains.length > 0 ? fittingChains : strictFixed ? [] : [null];
+
+    if (strictFixed && (
+      !["1", "2"].includes(option.semester) ||
+      counts[option.semester] >= limits[option.semester] ||
+      option.blocks.length === 0 ||
+      subclassConflictsWithBlockedTimes(option.subclass, blockedTimes) ||
+      clashesWithPlannedBlocks(option.blocks, plannedBlocks[option.semester])
+    )) {
+      fixedError = "Fixed subclasses conflict, have no usable timetable, or exceed the semester limits.";
+      return;
+    }
+    if (strictFixed && creditOptions.length === 0) {
+      fixedError = "Fixed subclasses exceed the available requirement credits.";
+      return;
+    }
 
     counts[option.semester] = (counts[option.semester] ?? 0) + 1;
     plannedBlocks[option.semester]?.push(...option.blocks);
@@ -649,6 +675,13 @@ export function selectCoursesForPlan({
   // An empty plan is the fallback, which is also the answer when nothing fits at all.
   placeLocked(0, 0, { "1": 0, "2": 0 }, { "1": [], "2": [] }, []);
 
+  const results = bestResults.map((result) => ({
+    selections: [...result.selections].sort(
+      (left, right) => wishlistIndexByCourse.get(left.courseCode) - wishlistIndexByCourse.get(right.courseCode),
+    ),
+    score: result.score,
+  }));
+  const best = bestResults[0];
   const selections = [...(best?.selections ?? [])].sort(
     (left, right) =>
       wishlistIndexByCourse.get(left.courseCode) - wishlistIndexByCourse.get(right.courseCode),
@@ -657,6 +690,9 @@ export function selectCoursesForPlan({
   return {
     selections,
     score: best?.wishlistScore ?? 0,
+    results,
+    truncated,
+    fixedError: bestResults.length === 0 ? fixedError : "",
     skipped: wishlist
       .filter((course) => !selectedCodes.has(course.courseCode))
       .map((course) => course.courseCode),

@@ -155,7 +155,7 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
                   </button>
                 </div>
               </div>
-              <div className="manual-group-courses">
+              <div className="manual-group-courses" style={{ "--course-count": group.courses.length }}>
                 {group.courses.map((code) => {
                   const course = byCode.get(code);
                   const isSelected = activeCourses.has(code);
@@ -303,7 +303,7 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
                 </button>
               )}
             </div>
-            <div className="manual-selected-courses">
+            <div className="manual-selected-courses" style={selected.length ? { "--course-count": selected.length } : undefined}>
               {selected.length ? selected.map((code) => (
                 <button type="button" className="manual-course-chip" key={code}
                   aria-label={`Remove ${code} from group`}

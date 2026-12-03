@@ -476,7 +476,7 @@ function PickerWizard({ onAuditData, onAuditCoursesChange, activeCourseCodes, co
                                       <StatusTag status={sub.status} credits={sub.creditsNeeded} />
                                     </span>
                                   </label>
-                                  <p className="audit-course-codes">
+                                  <p className="audit-course-codes" style={{ "--course-count": sub.courses.length }}>
                                     {sub.courses.map((code) => {
                                       const status = offeringStatus(code);
                                       const isSelected = selectedCourses.has(code);

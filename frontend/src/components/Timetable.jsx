@@ -63,6 +63,8 @@ const TimetableSlots = memo(function TimetableSlots({ onAddBlockedTime, interact
 
 function Timetable({
   courses = [],
+  exportCourses = courses,
+  isPlanPreview = false,
   previewCourses = [],
   collisionCourses = [],
   blockedTimes = [],
@@ -221,6 +223,7 @@ function Timetable({
 
   return (
     <section id={compactPreview ? undefined : "timetable"} className="timetable-section" aria-label="Weekly timetable">
+      {isPlanPreview && <p className="time-block-status" role="status">Previewing a Smart Select combination. Your selections have not changed.</p>}
       <div className="timetable-scroll-container">
         <div className={`timetable-header timetable-header-semester-${semester}`}>
           <div className="time-header">Sem {semester}</div>
@@ -325,7 +328,7 @@ function Timetable({
       {!compactPreview && (
         <div className="timetable-export-footer">
           <TimetableExportButton
-            courses={courses}
+            courses={exportCourses}
             blockedTimes={blockedTimes}
             semester={semester}
             schoolDates={schoolDates}

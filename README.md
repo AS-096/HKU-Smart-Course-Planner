@@ -26,6 +26,15 @@ The frontend is deployed to GitHub Pages automatically when changes are pushed t
 
 ## Basic Functions
 
+### Plan a Timetable
+
+1. Import a class timetable, then add courses in **Courses**.
+2. In **Subclasses**, heart any alternatives you want Smart Select to consider, or check a
+   subclass to select it immediately.
+3. Review the wishlist order and the locked subclasses in **Selected**.
+4. In **Smart Select**, choose your limits and preferences, then press **Go!**.
+5. Preview a combination and press **Apply** to add it to your timetable.
+
 ### Import the Class Timetable
 
 Open the **Settings** tab in the picker and select **Get timetable** to find the `.xlsx` file on the [HKU class timetable page](https://intraweb.hku.hk/reserved_1/sis_student/sis/SIS-class-timetable.html). Use **Import class timetable** to select it in the browser. Settings opens by default when no timetable is saved. The file is processed locally and the imported data is saved in this browser; it is not uploaded to a server. Replace or remove the timetable using the same panel. Before import, course availability is unknown and the Course Picker shows an import prompt instead of courses.
@@ -43,9 +52,11 @@ Use the panel tabs to switch between:
 - Settings (timetable import and school dates)
 - Courses
 - Subclasses
-- Wishlist and Smart Select
+- Wishlist
+- Selected
+- Smart Select
 
-![Planner tabs with Courses selected and a Settings icon](docs/images/how-to-use/panel-tabs.svg)
+![Planner tabs with Courses selected](docs/images/how-to-use/panel-tabs.svg)
 
 ### Switch Semesters
 
@@ -55,11 +66,13 @@ Use the semester toggle to view the timetable for Semester 1 or Semester 2.
 
 ### Select Courses and Subclasses
 
-Click a course or subclass to add or remove it.
+Check a course to add it to the wishlist. In Subclasses, check a subclass to select it,
+or use its heart to wishlist it without selecting it.
 
 > You can select only one subclass per course.
 
-Selecting a course adds the course to your wishlist. Selecting a subclass adds that specific subclass instead.
+Selecting a subclass adds it to both the wishlist and Selected. Selecting another subclass
+of the same course replaces the selection, even if it is locked.
 
 ![A selected course row with a checked box, course details, and a semester tag](docs/images/how-to-use/course-selection.svg)
 
@@ -81,9 +94,9 @@ For example, enable **Sem 1** and **Added** to show selected Semester 1 courses 
 
 ### Lock Filters
 
-By default, switching semesters resets the course filters to the selected semester. Subclass filters remain unchanged.
+By default, course and subclass filters are unlocked and follow the selected semester. Switching semesters resets their filters to the selected semester.
 
-Use the lock button beside the filters to preserve your course filter settings when switching semesters.
+Use the lock button beside either filter bar to preserve its settings when switching semesters.
 
 ![Round lock-filters button](docs/images/how-to-use/filter-lock.svg)
 
@@ -114,6 +127,8 @@ Preview a subclass's timeslots on the timetable:
 
 - When the timetable is beside the picker, hover over the subclass.
 - When the timetable is below the picker, press the eye icon beside the subclass to open a floating timetable.
+- In the expanded wishlist, hover over a wishlisted subclass or focus its remove button to
+  preview it on the timetable.
 
 ![Subclass row with a semester preview eye button](docs/images/how-to-use/subclass-preview.svg)
 
@@ -125,37 +140,35 @@ Subclasses that conflict with another selected subclass in the same semester app
 
 ## Wishlist
 
-Selected courses and subclasses are automatically added to the wishlist.
+Selecting a course adds it to the wishlist. If no subclasses are specified for a course,
+Smart Select considers all of its available subclasses. In Subclasses, heart one or more
+alternatives to restrict Smart Select to those choices. The collapsed course row summarizes
+the hearted subclass codes; use its arrow to show the individual entries, or select the
+course row to open its subclasses. Remove a course or subclass with its trash button.
+Removing the last hearted subclass makes all available subclasses eligible again.
 
-![Wishlist row with plan checkbox, subclass selection, semester offering, and drag handle](docs/images/how-to-use/wishlist-row.svg)
+The item count is the number of hearted subclasses plus one for each course with no
+hearted subclass.
 
-### Show a Subclass on the Timetable
-
-Select the checkbox beside a wishlisted subclass to display it on the timetable.
-
-![Checked wishlist checkbox adds its selected subclass to the timetable](docs/images/how-to-use/wishlist-plan-checkbox.svg)
-
-### Automatically Show New Subclasses
-
-Newly selected subclasses are shown on the timetable by default.
-
-Use the **Auto Add** button in the wishlist's top-right corner to disable this behaviour.
-
-![Auto Add calendar-and-lightning icon button in the wishlist header](docs/images/how-to-use/wishlist-auto-add.svg)
+Checking a subclass adds it to both the wishlist and the **Selected** tab. Only one subclass
+per course can be selected. Selected subclasses appear on the timetable. Removing a
+subclass from Selected normally keeps it in the wishlist; removing it from the wishlist also
+removes it from Selected. If Smart Select chose a subclass for a course with no specified
+subclasses, removing that selection removes its automatic wishlist entry too, leaving the
+course eligible with all available subclasses. Explicitly wishlisted alternatives remain.
 
 ### Set Priorities
 
-Drag wishlist items to reorder them. Smart Select uses this order when considering course priority.
+Drag a course by its grip, or hold the course row to reorder it. You can also focus the
+grip and use the up and down arrow keys. Smart Select uses this order when considering
+course priority.
 
-![Wishlist drag grip used to move a course above another](docs/images/how-to-use/wishlist-reorder.svg)
+## Selected
 
-### Lock a Subclass
-
-Only selected subclasses can be locked. Smart Select will not replace locked subclasses.
-
-> An unlocked subclass may be replaced by Smart Select, just like a course without a selected subclass.
-
-![Wishlist lock control in its locked state](docs/images/how-to-use/wishlist-lock.svg)
+The Selected tab lists the subclasses shown on the timetable. Subclasses are locked by
+default. Smart Select always keeps locked subclasses; you can unlock them or manually
+select a different subclass or remove one. Use the lock icon to change a selection's lock
+and the trash icon to remove it from Selected.
 
 ## Timetable Export
 You may export the timetable as an .png image or .ics calendar format with the export button.
@@ -185,16 +198,32 @@ Picker Wizard selections are synchronized with the Course Picker and wishlist. C
 
 Below Picker Wizard, create manual requirement groups by selecting courses and entering the credits needed (default 6; use + or − to adjust by 6). When saved, credits are capped at 6 per course in the group. Names are optional: unnamed groups get the next available “Group” number. Groups work with or without a degree audit and can be edited or deleted. Adding a group adds its courses to the wishlist; the group checkbox and course buttons synchronize with the Course Picker and wishlist. Deleting a group does not remove those courses.
 
+While creating or editing a group, use the × beside a course under **Courses in group** to
+remove it from the group.
+
 Smart Select treats manual and audit requirements as alternative credit assignments: a course can count toward one eligible requirement chain. Each course currently counts as 6 credits, so a group with fewer than 6 credits cannot accept a course.
 
 ### Smart Select
 
-Smart Select automatically chooses subclasses for courses in your wishlist.
+Open the **Smart Select** tab (the sparkle icon) and press **Go!** to find up to five ranked
+combinations of wishlist courses and their eligible subclasses. Each result uses a purple
+dot for Semester 1 and a blue dot for Semester 2. Preview a combination on the timetable
+without changing your selections, then confirm **Apply** to commit it. Applied subclasses
+are added to the wishlist if they were not already hearted; an entry added for a course-only
+choice is removed again when that selection is removed. **Keep selected subclasses** is on
+by default, so every selected subclass is fixed. With it off, Smart Select may replace or remove
+unlocked selections. Locked selections are always fixed regardless of this switch; unlock
+them in Selected to let Smart Select change them. Fixed selections count toward semester
+limits, requirement credits and timetable conflicts.
+
+Under **Advanced search**, choose 200,000 steps (default), 400,000 steps or unlimited.
+The best combinations found are shown if a step limit is reached, but may not be the best
+overall. Unlimited search can take a long time; use **Cancel search** to stop it. The help
+icon beside **Search steps** also explains this.
 
 #### Selection Modes
 
-- **Priority** (default) follows the wishlist order: a higher row is always worth more than
-  any number of lower rows.
+- **Priority** (default) gives higher wishlist rows more points and maximizes their total.
 - **Balanced** adds a schedule score to the wishlist score. Every campus day (a weekday with
   at least one class, counted per semester) costs two wishlist points, and every idle hour
   between classes on the same day costs one point, so a slightly lower-value plan can win if
@@ -280,10 +309,8 @@ The following settings are saved in your browser's `localStorage`:
 
 - Blocked periods
 - Course and subclass selections
-- Wishlist order
-- Planning status
+- Wishlist courses, subclass alternatives and order
 - Locked subclasses
-- Auto-add preference
 - Completed courses from the audit
 - Audit requirement metadata and manual requirement groups
 

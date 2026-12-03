@@ -32,6 +32,53 @@ function course(courseCode) {
   return { courseCode, courseName: `Course ${courseCode}` };
 }
 
+test("ranks five distinct subclass combinations, including identical schedules", () => {
+  const options = [
+    subclass("A", { classCode: "1A", sessions: [session("Mon", "09:00", "10:00")] }),
+    subclass("A", { classCode: "1B", sessions: [session("Mon", "09:00", "10:00")] }),
+    subclass("B", { classCode: "1A", sessions: [session("Tue", "09:00", "10:00")] }),
+    subclass("B", { classCode: "1B", sessions: [session("Tue", "09:00", "10:00")] }),
+  ];
+  const result = selectCoursesForPlan({
+    courses: [course("A"), course("B")], subclasses: options,
+    maxResults: 5, nodeLimit: Infinity, strictFixed: true,
+  });
+  assert.equal(result.results.length, 5);
+  assert.deepEqual(result.results.map((item) => item.score), [3, 3, 3, 3, 2]);
+  assert.equal(new Set(result.results.map((item) =>
+    item.selections.map((selection) => selection.subClassId).join("|"))).size, 5);
+  assert.equal(result.truncated, false);
+});
+
+test("reports a search limit and rejects conflicting fixed selections", () => {
+  const options = [
+    subclass("A", { sessions: [session("Mon", "09:00", "10:00")] }),
+    subclass("B", { sessions: [session("Mon", "09:30", "10:30")] }),
+  ];
+  const input = { courses: [course("A"), course("B")], subclasses: options, maxResults: 5 };
+  assert.equal(selectCoursesForPlan({ ...input, nodeLimit: 1 }).truncated, true);
+  const fixed = selectCoursesForPlan({ ...input, lockedSubclasses: options, strictFixed: true });
+  assert.equal(fixed.results.length, 0);
+  assert.match(fixed.fixedError, /conflict/);
+});
+
+test("keeps fixed selections in every result and rejects limits they exceed", () => {
+  const fixed = subclass("A", { sessions: [session("Mon", "09:00", "10:00")] });
+  const alternative = subclass("A", { classCode: "1B", sessions: [session("Tue", "09:00", "10:00")] });
+  const other = subclass("B", { sessions: [session("Wed", "09:00", "10:00")] });
+  const input = {
+    courses: [course("A"), course("B")], subclasses: [fixed, alternative, other],
+    lockedSubclasses: [fixed], maxResults: 5, strictFixed: true,
+  };
+  const result = selectCoursesForPlan(input);
+  assert.ok(result.results.length > 1);
+  assert.ok(result.results.every((plan) =>
+    plan.selections.some((selection) => selection.subClassId === fixed.subClassId)));
+  const overLimit = selectCoursesForPlan({ ...input, semester1Limit: 0 });
+  assert.equal(overLimit.results.length, 0);
+  assert.match(overLimit.fixedError, /limits/);
+});
+
 test("manual and audit groups cap existing wishlist courses as alternative assignments", () => {
   const manual = [{ id: "manual", creditsNeeded: 6, courses: ["A", "B"] }];
   const audit = [{ id: "audit", creditsNeeded: 6, courses: ["A"] }];
@@ -267,7 +314,7 @@ test("a zero limit keeps that semester empty", () => {
 
 test("returns an empty plan for an empty wishlist", () => {
   const result = selectCoursesForPlan({ courses: [], subclasses: [] });
-  assert.deepEqual(result, { selections: [], score: 0, skipped: [] });
+  assert.deepEqual(result, { selections: [], score: 0, skipped: [], results: [], truncated: false });
 });
 
 // The wishlist only carries requirement data for courses that came from an audit report.

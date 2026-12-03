@@ -24,7 +24,7 @@ test("defaults when there are no saved selections or blocked times", () => {
   assert.equal(readBlockedTimes(storage), null);
 });
 
-test("round-trips choices, subclasses, locks, wishlist order and auto-add preference", () => {
+test("round-trips choices, wishlisted and selected subclasses, locks and wishlist order", () => {
   const storage = createStorage();
   const selections = {
     courseChoices: [
@@ -32,8 +32,8 @@ test("round-trips choices, subclasses, locks, wishlist order and auto-add prefer
       { courseCode: "COMP1002", inPlan: false, fromAudit: true },
     ],
     selectedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", sessions: [] }],
+    wishlistedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", sessions: [], smartSelectAdded: true }],
     lockedCourseCodes: new Set(["COMP1001"]),
-    autoAddToPlan: false,
     completedCourseCodes: ["COMP1000"],
     manualRequirements: [{ id: "manual-1", name: "Electives", creditsNeeded: 12, courses: ["COMP1001"] }],
     auditRequirements: null,
@@ -53,6 +53,17 @@ test("defaults missing completed courses to an empty list", () => {
     lockedCourseCodes: [],
   }));
   assert.deepEqual(readPlannerState(storage).completedCourseCodes, []);
+});
+
+test("rejects an invalid automatic wishlist marker", () => {
+  const storage = createStorage();
+  storage.setItem(PLANNER_STATE_STORAGE_KEY, JSON.stringify({
+    courseChoices: [],
+    selectedSubclasses: [],
+    wishlistedSubclasses: [{ courseCode: "COMP1001", subClassId: 123, smartSelectAdded: "yes" }],
+    lockedCourseCodes: [],
+  }));
+  assert.throws(() => readPlannerState(storage), /invalid/);
 });
 
 test("rejects malformed or invalid saved selections without overwriting them", () => {

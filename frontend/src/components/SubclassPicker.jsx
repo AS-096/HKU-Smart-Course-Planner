@@ -19,11 +19,13 @@ function SubclassPicker({
   isActive,
   pickedCourseCodes,
   selectedSubclasses,
+  wishlistedSubclasses,
   focusRequest,
   activePreview,
   onPreviewChange,
   onPinnedPreviewChange,
   onSelectionChange,
+  onWishlistSubclassToggle,
 }) {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -31,7 +33,7 @@ function SubclassPicker({
   const previewClearTimeout = useRef(null);
   const pinnedPreviewRef = useRef(null);
   const [pinnedPreviewId, setPinnedPreviewId] = useState(null);
-  const [filters, setFilters] = useAvailabilityFilters(semester, { initiallyShowBothAndLock: true });
+  const [filters, setFilters] = useAvailabilityFilters(semester);
 
   useEffect(
     () => () => {
@@ -201,8 +203,13 @@ function SubclassPicker({
   return (
     <section className="subclass-picker" aria-labelledby="subclass-picker-title">
       <div className="subclass-picker-heading">
-        <div>
+        <div className="picker-heading-title">
           <h2 id="subclass-picker-title">Pick subclasses</h2>
+          <HelpHint label="Pick subclasses help">
+            Choose one subclass per course to add it to Selected and the wishlist. Selecting
+            another replaces it, even if locked. Use the heart to wishlist alternatives without
+            selecting them.
+          </HelpHint>
         </div>
         {status === "ready" && (
           <div className="picker-heading-actions">
@@ -264,6 +271,8 @@ function SubclassPicker({
               const clashes = clashesWithSelected(subclass);
               const blocked = subclassConflictsWithBlockedTimes(subclass, blockedTimes);
               const hasConflict = clashes || blocked;
+              const isSelected = selectedIds.has(subclass.subClassId);
+              const isWishlisted = wishlistedSubclasses.some((item) => item.subClassId === subclass.subClassId);
 
               return (
                 <div
@@ -276,7 +285,7 @@ function SubclassPicker({
                   <label className="subclass-option-label">
                     <input
                       type="checkbox"
-                      checked={selectedIds.has(subclass.subClassId)}
+                      checked={isSelected}
                       aria-label={`Select ${subclass.courseCode} ${subclass.classCode}`}
                       onChange={() => toggleSubclass(subclass.subClassId)}
                       onFocus={() => previewSubclass(subclass)}
@@ -303,6 +312,14 @@ function SubclassPicker({
                       <OfferingTags offeredSemesters={[subclass.semester]} />
                     </span>
                   </label>
+                  <button type="button" className="subclass-heart"
+                    aria-label={`${isWishlisted ? "Remove" : "Add"} ${subclass.courseCode} ${subclass.classCode} ${isWishlisted ? "from" : "to"} wishlist`}
+                    aria-pressed={isWishlisted}
+                    onClick={() => onWishlistSubclassToggle(subclass)}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill={isWishlisted ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z" />
+                    </svg>
+                  </button>
                   <button
                     type="button"
                     className={`subclass-preview-button subclass-preview-semester-${subclass.semester}`}

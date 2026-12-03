@@ -1,5 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import getOfferingLabel from "../utils/offeringLabel";
+import describeSessions from "../utils/sessionLabel";
+import { wishlistItemCount } from "../utils/wishlist";
 import HelpHint from "./HelpHint";
 import OfferingTags from "./OfferingTags";
 import "../styles/picker.css";
@@ -27,22 +29,19 @@ function swallowNextClick() {
 
 function CourseWishlist({
   courses,
-  isExpanded,
-  isCompactLayout,
-  onToggleExpanded,
-  activeSemester,
-  selectedSubclasses,
-  lockedCourseCodes,
+  wishlistedSubclasses,
   blockedCourseCodes,
-  autoAddToPlan,
-  onAutoAddToPlanChange,
-  onPlanToggle,
-  onCourseLockToggle,
+  isActive,
+  onPreviewChange,
+  onRemoveCourse,
+  onWishlistSubclassToggle,
   onReorderCourse,
   onShowSubclasses,
 }) {
   const listRef = useRef(null);
+  const listId = useId();
   const previewRef = useRef(null);
+  const previewClearTimeout = useRef(null);
   const positionRef = useRef({ left: 0, top: 0 });
   // The press and drag state changes far more often than the list needs to re-render, so it
   // lives in refs and only the insertion slot is mirrored into state.
@@ -53,13 +52,9 @@ function CourseWishlist({
 
   const [drag, setDrag] = useState(null);
   const [reorderMessage, setReorderMessage] = useState("");
+  const [expandedCourses, setExpandedCourses] = useState(() => new Set());
   const isDragging = drag !== null;
 
-  // A course keeps a subclass picked in the Courses tab even before it joins the plan.
-  const subclassByCourse = new Map(
-    selectedSubclasses.map((subclass) => [subclass.courseCode, subclass.classCode]),
-  );
-  const plannedCount = courses.filter((course) => course.inPlan).length;
   const draggedCourse = isDragging
     ? courses.find((course) => course.courseCode === drag.courseCode)
     : null;
@@ -75,6 +70,40 @@ function CourseWishlist({
 
   // A gesture still being watched when the panel unmounts must stop listening.
   useEffect(() => () => endGesture(), []);
+
+  useEffect(() => {
+    if (!isActive) window.clearTimeout(previewClearTimeout.current);
+    return () => window.clearTimeout(previewClearTimeout.current);
+  }, [isActive]);
+
+  useEffect(() => {
+    const courseCodes = new Set(courses.map((course) => course.courseCode));
+    setExpandedCourses((current) => {
+      if ([...current].every((code) => courseCodes.has(code))) return current;
+      return new Set([...current].filter((code) => courseCodes.has(code)));
+    });
+  }, [courses]);
+
+  function toggleExpanded(courseCode) {
+    window.clearTimeout(previewClearTimeout.current);
+    onPreviewChange(null);
+    setExpandedCourses((current) => {
+      const next = new Set(current);
+      if (next.has(courseCode)) next.delete(courseCode);
+      else next.add(courseCode);
+      return next;
+    });
+  }
+
+  function previewSubclass(subclass) {
+    window.clearTimeout(previewClearTimeout.current);
+    onPreviewChange(subclass);
+  }
+
+  function clearPreviewSoon() {
+    window.clearTimeout(previewClearTimeout.current);
+    previewClearTimeout.current = window.setTimeout(() => onPreviewChange(null), 120);
+  }
 
   function endGesture() {
     const gesture = gestureRef.current;
@@ -147,7 +176,7 @@ function CourseWishlist({
   function handleRowPointerDown(event, courseCode) {
     if (event.button !== 0) return;
     // Independent controls should not arm a row drag when they are pressed.
-    if (event.target.closest("input, .wishlist-lock-toggle")) return;
+    if (event.target.closest("input, .wishlist-lock-toggle, .wishlist-expand-toggle")) return;
 
     const { courses: currentCourses } = latestRef.current;
     if (currentCourses.length < 2) return;
@@ -291,53 +320,27 @@ function CourseWishlist({
 
   return (
     <section
-      className={`subclass-picker course-wishlist${isCompactLayout ? (isExpanded ? " wishlist-panel-expanded" : " wishlist-panel-collapsed") : ""}`}
+      className="subclass-picker course-wishlist"
       aria-labelledby="course-wishlist-title"
     >
       <div className="subclass-picker-heading">
         <div className="wishlist-heading-title">
-          <h2 id="course-wishlist-title">
-            <button
-              type="button"
-              className="wishlist-panel-toggle"
-              disabled={!isCompactLayout}
-              aria-expanded={isExpanded}
-              aria-controls="wishlist-content"
-              onClick={onToggleExpanded}
-            >
-              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
-                <path d="m4 6 4 4 4-4" />
-              </svg>
-              Wishlist
-            </button>
-          </h2>
+          <h2 id="course-wishlist-title">Wishlist</h2>
           <HelpHint label="Wishlist help">
-            Click a course to choose a subclass. <br/> Hold it, or drag its grip, to reorder. 
-            <br/> Locked subclass will not be overwritten by smart select.
+            Click a course to choose subclasses; use the arrow to see hearted choices.
+            Smart Select considers all subclasses when none are specified, otherwise only
+            hearted choices. Removing a selected subclass here also removes it from Selected.
+            Hold a course or drag its grip to reorder priorities.
           </HelpHint>
         </div>
-        <div className="picker-heading-actions" hidden={!isExpanded}>
+        <div className="picker-heading-actions">
           <span className="selection-count" aria-live="polite">
-            {plannedCount} in plan
+            {wishlistItemCount(courses, wishlistedSubclasses)} items
           </span>
-          <button
-            type="button"
-            className="picker-icon-toggle auto-add-toggle"
-            aria-label="Automatically add courses when a subclass is chosen"
-            aria-pressed={autoAddToPlan}
-            title="Automatically add courses when a subclass is chosen"
-            onClick={() => onAutoAddToPlanChange(!autoAddToPlan)}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="1.5" y="6" width="12" height="15" rx="2" />
-              <path d="M5 4v4M10 4v4M1.5 10h12M7.5 13v5M5 15.5h5" />
-              <path d="M19 3l-4.5 9h3l-.9 7 6-10h-3l1-6z" fill="currentColor" stroke="none" />
-            </svg>
-          </button>
         </div>
       </div>
 
-      <div className="wishlist-content" id="wishlist-content" hidden={!isExpanded}>
+      <div className="wishlist-content" id="wishlist-content">
         <div
           className={`subclass-options${courses.length === 0 ? " wishlist-options-empty" : ""}`}
           role="group"
@@ -354,7 +357,9 @@ function CourseWishlist({
             // The dragged row leaves a slot behind and travels as the floating copy instead.
             if (isDragging && course.courseCode === drag.courseCode) return null;
 
-            const classCode = subclassByCourse.get(course.courseCode);
+            const courseSubclasses = wishlistedSubclasses.filter((item) => item.courseCode === course.courseCode);
+            const expanded = expandedCourses.has(course.courseCode);
+            const subclassesId = `${listId}-subclasses-${index}`;
             const isUnavailable =
               course.isKnownCourse === false ||
               !Array.isArray(course.offeredSemesters) ||
@@ -376,44 +381,24 @@ function CourseWishlist({
                   />
                 )}
                 <div
-                  className={`subclass-option wishlist-row${classCode ? "" : " subclass-option-locked"}${isUnavailable ? " course-option-unoffered" : ""}`}
+                  className={`subclass-option wishlist-row${isUnavailable ? " course-option-unoffered" : ""}`}
                   data-wishlist-row={course.courseCode}
                   onPointerDown={(event) => handleRowPointerDown(event, course.courseCode)}
                 >
-                  {/* The checkbox changes the plan; the course button opens subclass choices. */}
                   <div className="wishlist-row-selection">
-                    <input
-                      type="checkbox"
-                      checked={course.inPlan}
-                      disabled={!classCode || isUnavailable}
-                      aria-label={`Include ${course.courseCode} in your plan`}
-                      title={
-                        isUnavailable
-                          ? "This course is unknown or not offered"
-                          : classCode
-                            ? undefined
-                            : "Pick a subclass in the Courses tab first"
-                      }
-                      onChange={() => onPlanToggle(course.courseCode)}
-                    />
                     <button
                       type="button"
                       className="wishlist-lock-toggle"
-                      disabled={!course.inPlan || !classCode}
-                      aria-label={`${lockedCourseCodes.has(course.courseCode) ? "Unlock" : "Lock"} ${course.courseCode}'s selected subclass for Smart select`}
-                      aria-pressed={lockedCourseCodes.has(course.courseCode)}
-                      title={
-                        !course.inPlan
-                          ? "Add this course to the timetable before locking it"
-                          : classCode
-                            ? `${lockedCourseCodes.has(course.courseCode) ? "Unlock" : "Lock"} selected subclass for Smart select`
-                            : "Choose a subclass before locking it"
-                      }
-                      onClick={() => onCourseLockToggle(course.courseCode)}
+                      aria-label={`Remove ${course.courseCode} from wishlist`}
+                      title="Remove course from wishlist"
+                      onClick={() => {
+                        window.clearTimeout(previewClearTimeout.current);
+                        onPreviewChange(null);
+                        onRemoveCourse(course);
+                      }}
                     >
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="4.5" y="10" width="15" height="11" rx="2" />
-                        <path d={lockedCourseCodes.has(course.courseCode) ? "M8 10V7a4 4 0 0 1 8 0v3" : "M8 10V7a4 4 0 0 1 7.5-2"} />
+                        <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6" />
                       </svg>
                     </button>
                   </div>
@@ -421,13 +406,16 @@ function CourseWishlist({
                     type="button"
                     className="wishlist-row-button"
                     disabled={isUnavailable}
-                    aria-label={`Choose a subclass for ${course.courseCode}. ${course.availabilityKnown === false ? "Availability unknown until timetable import" : course.isKnownCourse === false ? "Unknown course" : getOfferingLabel(course.offeredSemesters)}`}
-                    title={isUnavailable ? undefined : `Choose a subclass for ${course.courseCode}`}
+                    aria-label={`Choose a subclass for ${course.courseCode}. ${course.availabilityKnown === false ? "Availability unknown until timetable import" : course.isKnownCourse === false ? "Unknown course" : getOfferingLabel(course.offeredSemesters)}${!expanded && courseSubclasses.length > 0 ? `. Wishlisted: ${courseSubclasses.map((item) => item.classCode).join(", ")}` : ""}`}
+                    title={isUnavailable ? undefined : `Choose a subclass for ${course.courseCode}${courseSubclasses.length > 0 ? ` · Wishlisted: ${courseSubclasses.map((item) => item.classCode).join(", ")}` : ""}`}
                     onClick={() => onShowSubclasses(course.courseCode)}
                   >
                     <span className="subclass-option-details">
-                      <strong>
-                        {course.courseCode} {classCode && <span>{classCode}</span>}
+                      <strong className="wishlist-course-code">
+                        <span className="wishlist-course-name">{course.courseCode}</span>
+                        {!expanded && courseSubclasses.length > 0 && (
+                          <span className="wishlist-course-summary">{courseSubclasses.map((item) => item.classCode).join(", ")}</span>
+                        )}
                       </strong>
                       <span>
                         {course.isKnownCourse === false ? "Not in catalog" : course.courseName}
@@ -441,6 +429,19 @@ function CourseWishlist({
                       isKnownCourse={course.isKnownCourse !== false}
                       availabilityKnown={course.availabilityKnown !== false}
                     />
+                    <button
+                      type="button"
+                      className="wishlist-expand-toggle"
+                      aria-label={`${expanded ? "Hide" : "Show"} wishlisted subclasses for ${course.courseCode}`}
+                      aria-expanded={expanded}
+                      aria-controls={subclassesId}
+                      onClick={() => toggleExpanded(course.courseCode)}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
                     <button
                       type="button"
                       className="wishlist-drag-handle"
@@ -458,6 +459,35 @@ function CourseWishlist({
                       </svg>
                     </button>
                   </div>
+                </div>
+                <div id={subclassesId} className="wishlist-subclasses"
+                  role="group" aria-label={`Wishlisted subclasses for ${course.courseCode}`}
+                  hidden={!expanded}>
+                  {courseSubclasses.length === 0 && <p className="wishlist-subclass-empty">No subclasses specified. Smart Select considers all available choices.</p>}
+                  {courseSubclasses.map((item) => (
+                    <div className="wishlist-subclass" key={item.subClassId}
+                      onMouseEnter={() => previewSubclass(item)}
+                      onMouseLeave={clearPreviewSoon}
+                      onFocus={() => previewSubclass(item)}
+                      onBlur={clearPreviewSoon}>
+                      <span className="wishlist-subclass-details">
+                        <strong>{item.classCode}</strong>
+                        <span title={describeSessions(item.sessions)}>{describeSessions(item.sessions)}</span>
+                      </span>
+                      <OfferingTags offeredSemesters={[item.semester]} />
+                      <button type="button" className="wishlist-lock-toggle"
+                        aria-label={`Remove ${item.courseCode} ${item.classCode} from wishlist`}
+                        onClick={() => {
+                          window.clearTimeout(previewClearTimeout.current);
+                          onPreviewChange(null);
+                          onWishlistSubclassToggle(item);
+                        }}>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6" />
+                        </svg>
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </Fragment>
             );
@@ -483,10 +513,7 @@ function CourseWishlist({
           >
             <span className="subclass-option-details">
               <strong>
-                {draggedCourse.courseCode}{" "}
-                {subclassByCourse.has(draggedCourse.courseCode) && (
-                  <span>{subclassByCourse.get(draggedCourse.courseCode)}</span>
-                )}
+                {draggedCourse.courseCode}
               </strong>
               <span>
                 {draggedCourse.isKnownCourse === false ? "Not in catalog" : draggedCourse.courseName}

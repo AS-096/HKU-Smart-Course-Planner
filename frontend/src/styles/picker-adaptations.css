@@ -88,7 +88,8 @@
     align-items: center;
   }
 
-  .subclass-picker:not(.course-wishlist) {
+  .subclass-picker,
+  .smart-select {
     padding: 0.85rem 1rem 1rem;
   }
 

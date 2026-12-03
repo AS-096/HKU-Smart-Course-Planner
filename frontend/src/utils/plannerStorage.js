@@ -8,8 +8,8 @@ export function emptyPlannerState() {
   return {
     courseChoices: [],
     selectedSubclasses: [],
+    wishlistedSubclasses: [],
     lockedCourseCodes: [],
-    autoAddToPlan: true,
     completedCourseCodes: [],
     manualRequirements: [],
     auditRequirements: null,
@@ -22,6 +22,7 @@ export function readPlannerState(storage) {
 
   const parsed = JSON.parse(saved);
   const completedCourseCodes = parsed?.completedCourseCodes ?? [];
+  const wishlistedSubclasses = parsed?.wishlistedSubclasses ?? [];
   const manualRequirements = parsed?.manualRequirements ?? [];
   const auditRequirements = parsed?.auditRequirements ?? null;
   if (
@@ -37,6 +38,12 @@ export function readPlannerState(storage) {
         subclass &&
         typeof subclass.courseCode === "string" &&
         (typeof subclass.subClassId === "string" || typeof subclass.subClassId === "number"),
+    ) ||
+    !Array.isArray(wishlistedSubclasses) ||
+    !wishlistedSubclasses.every(
+      (subclass) => subclass && typeof subclass.courseCode === "string" &&
+        (typeof subclass.subClassId === "string" || typeof subclass.subClassId === "number") &&
+        (subclass.smartSelectAdded === undefined || typeof subclass.smartSelectAdded === "boolean"),
     ) ||
     !Array.isArray(parsed.lockedCourseCodes) ||
     !parsed.lockedCourseCodes.every((courseCode) => typeof courseCode === "string") ||
@@ -55,8 +62,8 @@ export function readPlannerState(storage) {
   return {
     courseChoices: parsed.courseChoices,
     selectedSubclasses: parsed.selectedSubclasses,
+    wishlistedSubclasses,
     lockedCourseCodes: parsed.lockedCourseCodes,
-    autoAddToPlan: typeof parsed.autoAddToPlan === "boolean" ? parsed.autoAddToPlan : true,
     completedCourseCodes,
     manualRequirements,
     auditRequirements,
@@ -68,8 +75,8 @@ export function writePlannerState(
   {
     courseChoices,
     selectedSubclasses,
+    wishlistedSubclasses = [],
     lockedCourseCodes,
-    autoAddToPlan,
     completedCourseCodes = [],
     manualRequirements = [],
     auditRequirements = null,
@@ -78,8 +85,8 @@ export function writePlannerState(
   storage.setItem(PLANNER_STATE_STORAGE_KEY, JSON.stringify({
     courseChoices,
     selectedSubclasses,
+    wishlistedSubclasses,
     lockedCourseCodes: [...lockedCourseCodes],
-    autoAddToPlan,
     completedCourseCodes,
     manualRequirements,
     auditRequirements,

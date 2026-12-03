@@ -3,6 +3,7 @@ import useAvailabilityFilters from "../hooks/useAvailabilityFilters";
 import AvailabilityFilters from "./AvailabilityFilters";
 import ClearSelectionButton from "./ClearSelectionButton";
 import CourseDetailsHint from "./CourseDetailsHint";
+import HelpHint from "./HelpHint";
 import OfferingTags from "./OfferingTags";
 import VirtualizedOptionList from "./VirtualizedOptionList";
 
@@ -49,8 +50,12 @@ function CoursePicker({
   return (
     <section className="subclass-picker course-picker" aria-labelledby="course-picker-title">
       <div className="subclass-picker-heading">
-        <div>
+        <div className="picker-heading-title">
           <h2 id="course-picker-title">Pick courses</h2>
+          <HelpHint label="Pick courses help">
+            Select courses to add them to your wishlist. Removing a course also removes its
+            wishlisted and selected subclasses.
+          </HelpHint>
         </div>
         {status === "ready" && (
           <div className="picker-heading-actions">
