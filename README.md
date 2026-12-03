@@ -158,7 +158,7 @@ Only selected subclasses can be locked. Smart Select will not replace locked sub
 ## Timetable Export
 You may export the timetable as an .png image or .ics calendar format with the export button.
 
-In **Settings → School dates**, set and save the start and end dates for both semesters and add no-school date ranges for holidays or reading weeks. Both ends of each range are included. The initial dates and exclusions are the previous 2026–27 defaults; check them for your academic year. Settings are saved in this browser.
+In **Settings → School dates**, set and save the start and end dates for both semesters and add no-school date ranges for holidays or reading weeks. Refer to [HKU’s important academic dates](https://aas.hku.hk/important-academic-dates/). Both ends of each range are included. The initial dates and exclusions are the previous 2026–27 defaults; check them for your academic year. Settings are saved in this browser.
 
 Calendar exports use the saved dates in Hong Kong time. Weekly classes skip no-school dates; exported personal blocked times continue through those dates. The weekly timetable and image export are unchanged. Timetable imports do not set or update school dates.
 

@@ -37,6 +37,7 @@ export default function SchoolDatesSettings({ dates, storageError, onSave }) {
     <section className="school-dates" aria-labelledby="school-dates-title">
       <h2 id="school-dates-title">School dates</h2>
       <p>These dates are used for calendar exports. Defaults are for 2026–27; check and save them for your year.</p>
+      <p>Refer to HKU’s <a href="https://aas.hku.hk/important-academic-dates/" target="_blank" rel="noopener noreferrer">important academic dates</a> when setting semester dates and holidays.</p>
       <p>No-school dates skip classes, not personal blocked times. Ranges include both dates.</p>
       <form onSubmit={handleSubmit} noValidate>
         {["1", "2"].map((semester) => (
