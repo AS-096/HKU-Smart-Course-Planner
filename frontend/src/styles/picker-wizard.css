@@ -51,11 +51,9 @@
   font-size: 1.25rem;
 }
 
-.manual-heading p {
-  margin: 0.3rem 0 0;
-  color: #526b59;
-  font-size: 0.9rem;
-  line-height: 1.45;
+.help-hint-popover.manual-help-popover {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .manual-group-count,
@@ -153,14 +151,6 @@
   margin: 0;
   color: #14532d;
   font-size: 1rem;
-}
-
-.manual-form-heading span {
-  display: block;
-  margin-top: 0.2rem;
-  color: #526b59;
-  font-size: 0.8rem;
-  line-height: 1.4;
 }
 
 .manual-fields {

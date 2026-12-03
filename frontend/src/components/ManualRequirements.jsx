@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { COURSE_CREDITS } from "../utils/smartSelect";
 import { prepareManualRequirement } from "../utils/manualRequirements";
 import CourseDetailsHint from "./CourseDetailsHint";
+import HelpHint from "./HelpHint";
 
 export default function ManualRequirements({ groups, courses, activeCourseCodes, onCoursesChange, onSave, onDelete }) {
   const creditsId = useId();
@@ -66,9 +67,12 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
   return (
     <section className="picker-wizard manual-requirements" aria-labelledby="manual-title">
       <div className="manual-heading">
-        <div>
+        <div className="picker-wizard-title-group">
           <h2 id="manual-title">Manual Picker</h2>
-          <p>Make your own requirement groups, with or without a degree audit.</p>
+          <HelpHint label="Manual Picker help" popoverClassName="manual-help-popover">
+            <span>Make your own requirement groups, with or without a degree audit.</span>
+            <span>Smart Select counts each course as {COURSE_CREDITS} credits toward one eligible requirement.</span>
+          </HelpHint>
         </div>
         <span className="manual-group-count">{groups.length} {groups.length === 1 ? "group" : "groups"}</span>
       </div>
@@ -117,7 +121,6 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
       <form className="manual-requirements-form" onSubmit={submit} noValidate>
         <div className="manual-form-heading">
           <h3>{editingId ? "Edit group" : "Create a group"}</h3>
-          <span>Smart Select counts each course as {COURSE_CREDITS} credits toward one eligible requirement.</span>
         </div>
         <div className="manual-fields">
           <label>Group name (optional) <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Major electives" /></label>
