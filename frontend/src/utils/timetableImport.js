@@ -1,3 +1,5 @@
+import { COURSE_CREDITS } from "./smartSelect.js";
+
 const DAYS = [
   ["MON", "Mon"], ["TUE", "Tue"], ["WED", "Wed"], ["THU", "Thu"],
   ["FRI", "Fri"], ["SAT", "Sat"], ["SUN", "Sun"],
@@ -156,7 +158,7 @@ export async function parseTimetableFile(file) {
 
 export function mergeTimetable(catalog, timetable) {
   const courses = new Map(catalog.map((course) => [course.courseCode, { ...course,
-    offeredSemesters: [], isOffered: false, availabilityKnown: Boolean(timetable) }]));
+    offeredSemesters: [], availabilityKnown: Boolean(timetable) }]));
   if (!timetable) return { courses: [...courses.values()], subclasses: [], unknownCount: 0 };
   let unknownCount = 0;
   for (const subclass of timetable.subclasses) {
@@ -164,13 +166,12 @@ export function mergeTimetable(catalog, timetable) {
     if (!course) {
       unknownCount++;
       course = { courseCode: subclass.courseCode, courseName: timetable.titles[subclass.courseCode] || subclass.courseCode,
-        courseDescription: null, satisfactionScore: null, prerequisiteGroups: [],
+        courseDescription: null, credits: COURSE_CREDITS, corequisite: null, prerequisiteGroups: [],
         mutuallyExclusiveCourses: [], relationsUnknown: true, offeredSemesters: [], availabilityKnown: true };
       courses.set(subclass.courseCode, course);
     }
 
     if (!course.offeredSemesters.includes(subclass.semester)) course.offeredSemesters.push(subclass.semester);
-    course.isOffered = true;
   }
   for (const course of courses.values()) {
     if (timetable.titles[course.courseCode]) course.courseName = timetable.titles[course.courseCode];

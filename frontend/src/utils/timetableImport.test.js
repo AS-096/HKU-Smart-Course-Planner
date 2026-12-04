@@ -14,19 +14,36 @@ const row = (changes = {}) => {
 
 test("imports and merges timetable titles, sessions, instructors and unknown courses", () => {
   const timetable = parseTimetableRows([headers, row(), row({ "COURSE CODE": "NEW1000", "COURSE TITLE": "New" })]);
-  const catalog = [{ courseCode: "COMP1001", courseName: "Original", prerequisiteGroups: [["OLD1000"]],
+  const catalog = [{ courseCode: "COMP1001", courseName: "Original", corequisite: "COMP1002", prerequisiteGroups: [["OLD1000"]],
     mutuallyExclusiveCourses: ["OTHER1000"] }];
   const result = mergeTimetable(catalog, timetable);
   const course = result.courses.find((item) => item.courseCode === "COMP1001");
   assert.equal(course.courseName, "Updated title");
+  assert.equal(course.corequisite, "COMP1002");
   assert.deepEqual(course.prerequisiteGroups, [["OLD1000"]]);
   assert.deepEqual(course.offeredSemesters, ["1"]);
   assert.equal(result.unknownCount, 1);
   assert.equal(result.courses.find((item) => item.courseCode === "NEW1000").relationsUnknown, true);
+  assert.equal(result.courses.find((item) => item.courseCode === "NEW1000").corequisite, null);
+  assert.equal(result.courses.find((item) => item.courseCode === "NEW1000").credits, 6);
   assert.deepEqual(result.subclasses[0].instructors, ["One", "Two"]);
   assert.equal(result.subclasses[0].sessions[0].timeStart, "12:00:00");
   assert.equal(catalog[0].courseName, "Original");
   assert.equal(mergeTimetable(catalog, null).courses[0].availabilityKnown, false);
+});
+
+test("derives availability from the imported timetable instead of catalog fields", () => {
+  const catalog = [{ courseCode: "COMP1001" }, { courseCode: "COMP1002" }];
+  const beforeImport = mergeTimetable(catalog, null).courses[0];
+  assert.equal(beforeImport.availabilityKnown, false);
+  assert.deepEqual(beforeImport.offeredSemesters, []);
+
+  const timetable = parseTimetableRows([headers, row(), row({ TERM: "2026-27 Sem 2" })]);
+  const courses = mergeTimetable(catalog, timetable).courses;
+  assert.equal(courses[0].availabilityKnown, true);
+  assert.deepEqual(courses[0].offeredSemesters, ["1", "2"]);
+  assert.equal(courses[1].availabilityKnown, true);
+  assert.deepEqual(courses[1].offeredSemesters, []);
 });
 
 test("reports invalid times and conflicting titles without dropping the subclass", () => {

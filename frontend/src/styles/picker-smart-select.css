@@ -156,6 +156,11 @@
   stroke-linejoin: round;
 }
 
+.smart-select-limits-caption {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 .smart-select-limit-fields {
   display: flex;
   min-width: 0;
@@ -267,7 +272,7 @@
 
 .smart-select-stepper input {
   box-sizing: border-box;
-  width: 1.4rem;
+  width: 1.8rem;
   min-height: 1.8rem;
   padding: 0;
   border: 0;
@@ -472,31 +477,26 @@
   margin-left: 0;
 }
 
-.smart-select-advanced {
+.smart-select-search-steps {
+  display: flex;
   flex: 1 1 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 0.3rem;
   color: #435b4a;
   font-size: 0.85rem;
-}
-
-.smart-select-advanced summary {
-  cursor: pointer;
   font-weight: 600;
 }
 
-.smart-select-advanced-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-}
-
-.smart-select-advanced select {
-  padding: 0.35rem;
-  border: 1px solid var(--surface-border);
-  border-radius: 7px;
-  background: var(--surface);
-  font: inherit;
+.smart-select-infinity-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: auto;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .smart-select-results {

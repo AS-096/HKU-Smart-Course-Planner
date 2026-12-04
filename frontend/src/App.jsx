@@ -15,7 +15,8 @@ import {
   wishlistAfterSmartSelect,
 } from "./utils/wishlist";
 import { mergeTimetable, parseTimetableFile, reconcileSubclasses } from "./utils/timetableImport";
-import { readTimetable, writeTimetable, clearTimetable } from "./utils/timetableStorage";
+import { normalizeCourseCatalog, refreshCatalogChoices } from "./utils/courseCatalog";
+import { readCourseCatalog, writeCourseCatalog, readTimetable, writeTimetable, clearTimetable } from "./utils/timetableStorage";
 import { defaultSchoolDates, readSchoolDates, writeSchoolDates } from "./utils/schoolDates";
 import {
   emptyPlannerState,
@@ -92,7 +93,12 @@ function App() {
   const [blockedTimesError, setBlockedTimesError] = useState("");
   const [blockedTimesNotice, setBlockedTimesNotice] = useState("");
   const [timetable, setTimetable] = useState(null);
-  const merged = useMemo(() => mergeTimetable(staticCatalog, timetable), [timetable]);
+  const [catalog, setCatalog] = useState(staticCatalog);
+  const catalogRef = useRef(catalog);
+  catalogRef.current = catalog;
+  const [catalogError, setCatalogError] = useState("");
+  const [catalogRecoveryRequired, setCatalogRecoveryRequired] = useState(false);
+  const merged = useMemo(() => mergeTimetable(catalog, timetable), [catalog, timetable]);
   const courseCatalog = merged.courses;
   const subclasses = merged.subclasses;
   const [subclassesStatus, setSubclassesStatus] = useState("loading");
@@ -193,7 +199,7 @@ function App() {
   ]);
 
   const applyTimetable = useCallback((nextTimetable) => {
-    const next = mergeTimetable(staticCatalog, nextTimetable);
+    const next = mergeTimetable(catalogRef.current, nextTimetable);
     const reconciled = reconcileSubclasses(selectedSubclassesRef.current, next.subclasses);
     const reconciledWishlist = reconcileSubclasses(wishlistedSubclassesRef.current, next.subclasses);
     const automaticIds = new Set(reconcileSubclasses(
@@ -203,7 +209,6 @@ function App() {
     const selectedIds = new Set(reconciled.map((subclass) => subclass.subClassId));
     const codes = new Set(reconciled.map((subclass) => subclass.courseCode));
     const dropped = selectedSubclassesRef.current.length - reconciled.length;
-    const catalogByCode = new Map(next.courses.map((course) => [course.courseCode, course]));
     setTimetable(nextTimetable);
     setSelectedSubclasses(reconciled);
     setWishlistedSubclasses(reconciledWishlist
@@ -213,41 +218,73 @@ function App() {
         : subclass));
     setPreviewPlan(null);
     setLockedCourseCodes(new Set([...lockedCourseCodesRef.current].filter((code) => codes.has(code))));
-    setCourseChoices((choices) => choices.map((choice) => {
-      const course = catalogByCode.get(choice.courseCode);
-      return { ...choice, ...(course ? { ...course, isKnownCourse: true } : { isKnownCourse: false, offeredSemesters: [], availabilityKnown: Boolean(nextTimetable) }) };
-    }));
+    setCourseChoices((choices) => refreshCatalogChoices(choices, next.courses, Boolean(nextTimetable)));
     setPreviewSubclass(null);
     setTimetableNotice(dropped ? `${dropped} saved subclass selection(s) no longer match the timetable; their courses remain on your wishlist.` : "");
   }, []);
 
   useEffect(() => {
     let active = true;
-    readTimetable().then((saved) => {
-      if (!active) return;
-      if (saved && (!Array.isArray(saved.subclasses) || !saved.titles || !saved.year)) {
-        throw new Error("The saved timetable is invalid.");
-      }
-      if (saved) {
-        applyTimetable(saved);
-      } else {
-        const catalogByCode = new Map(mergeTimetable(staticCatalog, null).courses.map((course) => [course.courseCode, course]));
-        setCourseChoices((choices) => choices.length ? choices.map((choice) => ({
-          ...choice, ...(catalogByCode.get(choice.courseCode) || { availabilityKnown: false }),
-        })) : choices);
-        if (selectedSubclassesRef.current.length) {
-          setTimetableNotice("Saved subclass selections are hidden until you import a timetable, when they will be matched again.");
+    async function load() {
+      try {
+        const savedCatalog = await readCourseCatalog();
+        if (!active) return;
+        if (savedCatalog !== undefined) {
+          const nextCatalog = normalizeCourseCatalog(savedCatalog);
+          catalogRef.current = nextCatalog;
+          setCatalog(nextCatalog);
         }
+      } catch (error) {
+        if (!active) return;
+        console.error("Failed to load saved course catalog:", error);
+        setCatalogError("Saved course catalog could not be loaded. Import a replacement to recover.");
+        setCatalogRecoveryRequired(true);
       }
-      setSubclassesStatus("ready");
-    }).catch((error) => {
-      if (!active) return;
-      console.error("Failed to load saved timetable:", error);
-      setSubclassesError("Saved timetable could not be loaded. Import a timetable to replace it.");
-      setSubclassesStatus("ready");
-    });
+      try {
+        const saved = await readTimetable();
+        if (!active) return;
+        if (saved && (!Array.isArray(saved.subclasses) || !saved.titles || !saved.year)) {
+          throw new Error("The saved timetable is invalid.");
+        }
+        if (saved) {
+          applyTimetable(saved);
+        } else {
+          const courses = mergeTimetable(catalogRef.current, null).courses;
+          setCourseChoices((choices) => refreshCatalogChoices(choices, courses, false));
+          if (selectedSubclassesRef.current.length) {
+            setTimetableNotice("Saved subclass selections are hidden until you import a timetable, when they will be matched again.");
+          }
+        }
+        setSubclassesStatus("ready");
+      } catch (error) {
+        if (!active) return;
+        console.error("Failed to load saved timetable:", error);
+        setSubclassesError("Saved timetable could not be loaded. Import a timetable to replace it.");
+        setSubclassesStatus("ready");
+      }
+    }
+    load();
     return () => { active = false; };
   }, [applyTimetable]);
+
+  const handleCatalogSave = useCallback(async (nextCatalog) => {
+    try {
+      const validated = normalizeCourseCatalog(nextCatalog);
+      await writeCourseCatalog(validated);
+      catalogRef.current = validated;
+      setCatalog(validated);
+      const courses = mergeTimetable(validated, timetable).courses;
+      setCourseChoices((choices) => refreshCatalogChoices(choices, courses, Boolean(timetable)));
+      setPreviewPlan(null);
+      setCatalogError("");
+      setCatalogRecoveryRequired(false);
+      return true;
+    } catch (error) {
+      console.error("Failed to save course catalog:", error);
+      setCatalogError(`Course catalog could not be saved: ${error.message}`);
+      return false;
+    }
+  }, [timetable]);
 
   const handleTimetableImport = useCallback(async (file) => {
     try {
@@ -388,12 +425,13 @@ function App() {
 
   const smartSelectData = useMemo(() => ({
     courses: withRequirementOptions(courseChoices, auditRequirements, manualRequirements),
+    corequisiteCatalog: courseCatalog.map(({ courseCode, corequisite }) => ({ courseCode, corequisite })),
     subclasses: smartSelectCandidates(courseChoices, subclasses, wishlistedSubclasses),
     blockedTimes,
     selectedSubclasses,
     lockedCourseCodes: [...lockedCourseCodes],
     completedCourses: completedCourseCodes,
-  }), [courseChoices, auditRequirements, manualRequirements, subclasses, wishlistedSubclasses, blockedTimes,
+  }), [courseChoices, courseCatalog, auditRequirements, manualRequirements, subclasses, wishlistedSubclasses, blockedTimes,
     selectedSubclasses, lockedCourseCodes, completedCourseCodes]);
 
   const handleApplyPlan = useCallback((selections) => {
@@ -604,6 +642,11 @@ function App() {
               subclassesStatus={subclassesStatus}
               subclassesError={subclassesError}
               courses={courseCatalog}
+              catalog={catalog}
+              defaultCatalog={staticCatalog}
+              catalogError={catalogError}
+              catalogRecoveryRequired={catalogRecoveryRequired}
+              onCatalogSave={handleCatalogSave}
               timetableReady={Boolean(timetable) && subclassesStatus === "ready"}
               timetable={timetable}
               timetableSummary={merged}

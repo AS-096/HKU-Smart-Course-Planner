@@ -41,6 +41,18 @@ Open the **Settings** tab in the picker and select **Get timetable** to find the
 
 In Settings, select the **Import class timetable** or **School dates** heading to expand that panel.
 
+#### Course catalog
+
+Open **Course catalog** to export the current catalog as `courses.json`, or import a JSON
+catalog and choose whether to replace it or merge courses by code. Imports require confirmation.
+Search for a course to edit its credits, prerequisites, corequisites, exclusions, name, or
+description; **Add course** creates a new entry. Courses found only in the imported timetable
+can also be edited and added to the catalog. For prerequisites and corequisites, enter one
+required group per line and separate alternatives with `OR`.
+
+The catalog is saved in this browser, not to the bundled file. Export it for backup or sharing.
+Imported timetable titles still take precedence when a timetable is loaded.
+
 The importer accepts Semester 1 and 2 rows for one academic year, including postgraduate and `FY` course codes. Rows for other terms are reported and skipped. Excel course titles override catalog titles. Courses only found in Excel are added, but their prerequisites and mutually exclusive courses are unknown. Smart Select cannot verify those relationships.
 
 The planner shows a weekly approximation: meeting dates are ignored, weekend sessions are not shown, and different venues for the same session time are combined. Other conflicting duplicate meetings use the first usable value. Expand **Import details**, then hover, focus, or click each warning to see the affected Excel row numbers and details. Timetables imported before these features must be reimported to combine venues and show row details. Replacing a timetable rematches saved subclass selections by stable identity; unmatched courses remain in the wishlist.
@@ -108,10 +120,11 @@ Course details include:
 
 - Course code and name
 - Offered semester
+- Credits
 - Prerequisites
+- Corequisite, when available
 - Mutually exclusive courses
 - Course description
-- Satisfaction or effectiveness score
 
 > When pressed on the course detail button, a pop-up modal will show to display the details with larger font size
 
@@ -196,12 +209,12 @@ Picker Wizard selections are synchronized with the Course Picker and wishlist. C
 
 ### Manual Picker
 
-Below Picker Wizard, create manual requirement groups by selecting courses and entering the credits needed (default 6; use + or − to adjust by 6). When saved, credits are capped at 6 per course in the group. Names are optional: unnamed groups get the next available “Group” number. Groups work with or without a degree audit and can be edited or deleted. Adding a group adds its courses to the wishlist; the group checkbox and course buttons synchronize with the Course Picker and wishlist. Deleting a group does not remove those courses.
+Below Picker Wizard, create manual requirement groups by selecting courses and entering the credits needed (default 6; use + or − to adjust by 6, or by 3 when all selected courses have 3 credits). When saved, credits are capped at the total credits of the courses in the group. Names are optional: unnamed groups get the next available “Group” number. Groups work with or without a degree audit and can be edited or deleted. Adding a group adds its courses to the wishlist; the group checkbox and course buttons synchronize with the Course Picker and wishlist. Deleting a group does not remove those courses.
 
 While creating or editing a group, use the × beside a course under **Courses in group** to
 remove it from the group.
 
-Smart Select treats manual and audit requirements as alternative credit assignments: a course can count toward one eligible requirement chain. Each course currently counts as 6 credits, so a group with fewer than 6 credits cannot accept a course.
+Smart Select treats manual and audit requirements as alternative credit assignments: a course can count toward one eligible requirement chain. Courses without a specified credit value count as 6 credits.
 
 ### Smart Select
 
@@ -216,7 +229,7 @@ unlocked selections. Locked selections are always fixed regardless of this switc
 them in Selected to let Smart Select change them. Fixed selections count toward semester
 limits, requirement credits and timetable conflicts.
 
-Under **Advanced search**, choose 200,000 steps (default), 400,000 steps or unlimited.
+Under **Search steps**, choose the default 200,000 steps, 20x (4 million steps) or unlimited.
 The best combinations found are shown if a step limit is reached, but may not be the best
 overall. Unlimited search can take a long time; use **Cancel search** to stop it. The help
 icon beside **Search steps** also explains this.
@@ -233,17 +246,16 @@ icon beside **Search steps** also explains this.
 
 ![Three Smart Select mode buttons with Balanced selected](docs/images/how-to-use/smart-select-modes.svg)
 
-#### Courses Per Semester
+#### Credits Per Semester
 
-Set the number of courses you want to take in each semester.
+Set the maximum credits for each semester (default 30). The buttons adjust the limit by 6; you can also enter a different whole number.
 
-![Semester course limit steppers with minus, current value, and plus controls](docs/images/how-to-use/smart-select-limits.svg)
+![Semester credit limit steppers with minus, current value, and plus controls](docs/images/how-to-use/smart-select-limits.svg)
 
-#### Prerequisites and Mutually Exclusive Courses
+#### Prerequisites
 
-Enable this option to account for prerequisites and mutually exclusive courses.
-
-You must first upload your degree audit through Picker Wizard.
+Enable **Consider pre-requisites** to account for prerequisites. Import a degree audit through
+Picker Wizard to include courses marked completed or in progress.
 
 With prerequisite consideration enabled:
 
@@ -257,6 +269,17 @@ With prerequisite consideration enabled:
 - Courses whose prerequisites cannot be met are left out of the plan.
 
 ![Enabled prerequisite consideration switch](docs/images/how-to-use/smart-select-prerequisites.svg)
+
+#### Corequisites
+
+Enable **Consider corequisites** to require each corequisite in the same semester, or in an
+earlier semester or the completed-course list when the relationship is not reciprocal.
+Reciprocal corequisites must be planned together in the same semester. Fixed subclasses must
+also satisfy their corequisites. Missing corequisite data is treated as no listed requirement;
+mutually exclusive courses are not currently enforced by Smart Select.
+
+Catalog `corequisite` values may be `null`, a single course code, or AND-of-OR groups such as
+`[["COMP1001", "COMP1002"], ["COMP1003"]]`.
 
 #### Requirements and Credits
 

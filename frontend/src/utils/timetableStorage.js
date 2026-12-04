@@ -30,3 +30,5 @@ async function transaction(mode, action) {
 export const readTimetable = () => transaction("readonly", (store) => store.get(KEY));
 export const writeTimetable = (timetable) => transaction("readwrite", (store) => store.put(timetable, KEY));
 export const clearTimetable = () => transaction("readwrite", (store) => store.delete(KEY));
+export const readCourseCatalog = () => transaction("readonly", (store) => store.get("course-catalog"));
+export const writeCourseCatalog = (catalog) => transaction("readwrite", (store) => store.put(catalog, "course-catalog"));

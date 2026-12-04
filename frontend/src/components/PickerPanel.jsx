@@ -7,6 +7,7 @@ import SelectedSubclasses from "./SelectedSubclasses";
 import SubclassPicker from "./SubclassPicker";
 import TimetableImport from "./TimetableImport";
 import SchoolDatesSettings from "./SchoolDatesSettings";
+import CourseCatalog from "./CourseCatalog";
 
 const TABS = [
   { key: "settings", id: "picker-tab-settings", panelId: "picker-panel-settings", label: "Settings" },
@@ -44,6 +45,11 @@ function PickerPanel({
   subclassesStatus,
   subclassesError,
   courses,
+  catalog,
+  defaultCatalog,
+  catalogError,
+  catalogRecoveryRequired,
+  onCatalogSave,
   timetableReady,
   timetable,
   timetableSummary,
@@ -75,7 +81,14 @@ function PickerPanel({
   const [chosenTab, setChosenTab] = useState(null);
   const activeTab = chosenTab ?? (timetable ? "courses" : "settings");
   const [subclassFocusRequest, setSubclassFocusRequest] = useState(null);
-  const [expandedSettingsPanel, setExpandedSettingsPanel] = useState("timetable");
+  const [settingsPanels, setSettingsPanels] = useState({ current: "timetable", previous: "school-dates" });
+
+  function toggleSettingsPanel(panel) {
+    setSettingsPanels(({ current, previous }) => ({
+      current: current === panel ? previous : panel,
+      previous: current,
+    }));
+  }
 
   useEffect(() => {
     if (subclassesStatus !== "loading") {
@@ -191,15 +204,15 @@ function PickerPanel({
         <TimetableImport timetable={timetable} summary={timetableSummary}
           busy={subclassesStatus === "loading"} onImport={onTimetableImport}
           onClear={onTimetableClear} error={subclassesError}
-          isExpanded={expandedSettingsPanel === "timetable"}
-          onToggleExpanded={() => setExpandedSettingsPanel(
-            (panel) => panel === "timetable" ? "school-dates" : "timetable",
-          )} />
+          isExpanded={settingsPanels.current === "timetable"}
+          onToggleExpanded={() => toggleSettingsPanel("timetable")} />
         <SchoolDatesSettings dates={schoolDates} storageError={schoolDatesError} onSave={onSchoolDatesSave}
-          isExpanded={expandedSettingsPanel === "school-dates"}
-          onToggleExpanded={() => setExpandedSettingsPanel(
-            (panel) => panel === "school-dates" ? "timetable" : "school-dates",
-          )} />
+          isExpanded={settingsPanels.current === "school-dates"}
+          onToggleExpanded={() => toggleSettingsPanel("school-dates")} />
+        <CourseCatalog catalog={catalog} courses={courses} defaultCatalog={defaultCatalog} busy={subclassesStatus === "loading"}
+          storageError={catalogError} recoveryRequired={catalogRecoveryRequired} onSave={onCatalogSave}
+          isExpanded={settingsPanels.current === "advanced"}
+          onToggleExpanded={() => toggleSettingsPanel("advanced")} />
       </div>
 
       <div

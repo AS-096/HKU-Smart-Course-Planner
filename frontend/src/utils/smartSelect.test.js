@@ -120,7 +120,7 @@ test("keeps every course when nothing clashes", () => {
   assert.deepEqual(result.skipped, []);
 });
 
-test("respects the per-semester course limit and keeps the top rows", () => {
+test("respects the per-semester credit limit and keeps the top rows", () => {
   const result = selectCoursesForPlan({
     courses: [course("A"), course("B"), course("C")],
     subclasses: [
@@ -128,12 +128,92 @@ test("respects the per-semester course limit and keeps the top rows", () => {
       subclass("B", { sessions: [session("Mon", "11:00", "12:00")] }),
       subclass("C", { sessions: [session("Tue", "09:00", "10:00")] }),
     ],
-    semester1Limit: 2,
+    semester1Limit: 12,
   });
 
   assert.deepEqual(result.selections.map((selection) => selection.courseCode), ["A", "B"]);
   assert.equal(result.score, 5);
   assert.deepEqual(result.skipped, ["C"]);
+});
+
+test("uses each course's credits for semester limits, including fixed and zero-credit courses", () => {
+  const courses = [
+    { ...course("A"), credits: 12 },
+    { ...course("B"), credits: 3 },
+    { ...course("C"), credits: 3 },
+    { ...course("D"), credits: 0 },
+  ];
+  const subclasses = courses.map((item, index) => subclass(item.courseCode, {
+    sessions: [session(["Mon", "Tue", "Wed", "Thu"][index], "09:00", "10:00")],
+  }));
+  const input = { courses, subclasses, semester1Limit: 6, semester2Limit: 0 };
+  assert.deepEqual(selectCoursesForPlan(input).selections.map((item) => item.courseCode), ["B", "C", "D"]);
+  const fixed = selectCoursesForPlan({ ...input, lockedSubclasses: [subclasses[0]], strictFixed: true });
+  assert.match(fixed.fixedError, /limits/);
+  assert.deepEqual(selectCoursesForPlan({ ...input, semester1Limit: 0 }).selections.map((item) => item.courseCode), ["D"]);
+});
+
+test("uses course credits for requirement caps and rejects invalid values", () => {
+  const courses = [
+    { ...course("A"), credits: 3, requirementOptions: [[{ id: "group", credits: 9 }]] },
+    { ...course("B"), credits: 6, requirementOptions: [[{ id: "group", credits: 9 }]] },
+  ];
+  const subclasses = [subclass("A"), subclass("B")];
+  assert.deepEqual(selectCoursesForPlan({ courses, subclasses }).selections.map((item) => item.courseCode), ["A", "B"]);
+  assert.throws(() => selectCoursesForPlan({ courses: [{ ...course("A"), credits: -1 }], subclasses }), /Invalid credits/);
+});
+
+test("enforces corequisites only when enabled and allows same-semester alternatives", () => {
+  const courses = [{ ...course("A"), corequisite: [["B", "C"], ["D"]] }, course("C"), course("D")];
+  const subclasses = [subclass("A"), subclass("C"), subclass("D")];
+  assert.deepEqual(selectCoursesForPlan({ courses: [courses[0]], subclasses }).selections.map((item) => item.courseCode), ["A"]);
+  const missing = selectCoursesForPlan({ courses: [courses[0]], subclasses, considerCorequisites: true });
+  assert.deepEqual(missing.selections, []);
+  const together = selectCoursesForPlan({ courses, subclasses, considerCorequisites: true });
+  assert.deepEqual(together.selections.map((item) => item.courseCode), ["A", "C", "D"]);
+});
+
+test("allows a nonreciprocal corequisite completed earlier or planned in semester 1", () => {
+  const courses = [{ ...course("A"), corequisite: "B" }, course("B")];
+  const subclasses = [subclass("A", { semester: "2" }), subclass("B", { semester: "1" })];
+  const result = selectCoursesForPlan({ courses, subclasses, considerCorequisites: true });
+  assert.deepEqual(result.selections.map((item) => item.courseCode), ["A", "B"]);
+  const completed = selectCoursesForPlan({
+    courses: [courses[0]], subclasses, considerCorequisites: true, completedCourses: [" B "],
+  });
+  assert.deepEqual(completed.selections.map((item) => item.courseCode), ["A"]);
+});
+
+test("reciprocal corequisites must be in the same semester, even if one is completed", () => {
+  const courses = [{ ...course("A"), corequisite: [["B"]] }, { ...course("B"), corequisite: [["A"]] }];
+  const a = subclass("A", { semester: "2" });
+  const b1 = subclass("B", { semester: "1" });
+  const b2 = subclass("B", { semester: "2" });
+  const separate = selectCoursesForPlan({
+    courses, subclasses: [a, b1], completedCourses: ["B"], considerCorequisites: true,
+  });
+  assert.deepEqual(separate.selections, []);
+  const together = selectCoursesForPlan({ courses, subclasses: [a, b2], considerCorequisites: true });
+  assert.deepEqual(together.selections.map((item) => item.courseCode), ["A", "B"]);
+  const completedOnly = selectCoursesForPlan({
+    courses: [courses[0]], corequisiteCatalog: courses, subclasses: [a],
+    completedCourses: ["B"], considerCorequisites: true,
+  });
+  assert.deepEqual(completedOnly.selections, []);
+});
+
+test("enforces corequisites for fixed subclasses and rejects malformed groups", () => {
+  const courses = [{ ...course("A"), corequisite: [["B"]] }, course("B")];
+  const a = subclass("A");
+  const b = subclass("B");
+  const input = { courses: [courses[0]], subclasses: [a], lockedSubclasses: [a],
+    considerCorequisites: true, strictFixed: true };
+  assert.match(selectCoursesForPlan(input).fixedError, /unsatisfied corequisites/);
+  const withRequired = selectCoursesForPlan({ ...input, courses, subclasses: [a, b] });
+  assert.deepEqual(withRequired.selections.map((item) => item.courseCode), ["A", "B"]);
+  assert.throws(() => selectCoursesForPlan({
+    courses: [{ ...course("A"), corequisite: "B or C" }], subclasses: [a], considerCorequisites: true,
+  }), /Invalid corequisite groups/);
 });
 
 test("drops a course whose only subclass clashes with a kept one", () => {
@@ -202,7 +282,7 @@ test("keeps a locked course and its timetable blocks fixed", () => {
       subclass("C", { sessions: [session("Tue", "09:00", "10:00")] }),
     ],
     lockedSubclasses: [{ courseCode: "B", subClassId: "B-1-1A" }],
-    semester1Limit: 2,
+    semester1Limit: 12,
   });
 
   assert.deepEqual(result.selections.map((selection) => selection.courseCode), ["B", "C"]);
@@ -218,7 +298,7 @@ test("locked courses use one slot in their semester limit", () => {
       subclass("C"),
     ],
     lockedSubclasses: [{ courseCode: "A", subClassId: "A-1-1A" }],
-    semester1Limit: 2,
+    semester1Limit: 12,
   });
 
   assert.deepEqual(result.selections.map((selection) => selection.courseCode), ["A", "B"]);
@@ -246,8 +326,8 @@ test("treats semesters as independent timetables", () => {
       subclass("A", { semester: "1", sessions: [session("Mon", "09:00", "10:00")] }),
       subclass("B", { semester: "2", sessions: [session("Mon", "09:00", "10:00")] }),
     ],
-    semester1Limit: 1,
-    semester2Limit: 1,
+    semester1Limit: 6,
+    semester2Limit: 6,
   });
 
   assert.deepEqual(
@@ -306,7 +386,7 @@ test("a zero limit keeps that semester empty", () => {
       subclass("B", { semester: "2", sessions: [session("Mon", "09:00", "10:00")] }),
     ],
     semester1Limit: 0,
-    semester2Limit: 1,
+    semester2Limit: 6,
   });
 
   assert.deepEqual(result.selections.map((selection) => selection.courseCode), ["B"]);
@@ -680,7 +760,7 @@ function randomWishlist(seed, courseCount, subclassesPerCourse) {
 }
 
 // Exhaustive reference: try every combination of subclasses and skips.
-function exhaustiveBest({ courses, subclasses, semester1Limit = 5, semester2Limit = 5 }) {
+function exhaustiveBest({ courses, subclasses, semester1Limit = 30, semester2Limit = 30 }) {
   const limits = { "1": semester1Limit, "2": semester2Limit };
   const scores = wishlistScores(courses);
   const options = courses.map((item) =>
@@ -707,16 +787,17 @@ function exhaustiveBest({ courses, subclasses, semester1Limit = 5, semester2Limi
 
     for (const option of options[index]) {
       const { semester, blocks } = option;
-      if (counts[semester] >= limits[semester]) continue;
+      const credits = courses[index].credits ?? 6;
+      if (counts[semester] + credits > limits[semester]) continue;
       if (blocks.some((block) => chosen[semester].some((planned) => blocksClash(block, planned)))) {
         continue;
       }
 
-      counts[semester] += 1;
+      counts[semester] += credits;
       chosen[semester].push(...blocks);
       walk(index + 1, score + scores[index], count + 1);
       chosen[semester].length -= blocks.length;
-      counts[semester] -= 1;
+      counts[semester] -= credits;
     }
 
     walk(index + 1, score, count);
@@ -729,7 +810,7 @@ function exhaustiveBest({ courses, subclasses, semester1Limit = 5, semester2Limi
 test("matches an exhaustive search on random wishlists", () => {
   for (let seed = 1; seed <= 60; seed += 1) {
     const wishlist = randomWishlist(seed, 4, 2);
-    const limits = { semester1Limit: 2, semester2Limit: 2 };
+    const limits = { semester1Limit: 12, semester2Limit: 12 };
 
     const result = selectCoursesForPlan({ ...wishlist, ...limits });
     const expected = exhaustiveBest({ ...wishlist, ...limits });
@@ -739,5 +820,18 @@ test("matches an exhaustive search on random wishlists", () => {
       expected,
       `wishlist seed ${seed}`,
     );
+  }
+});
+
+test("matches exhaustive search with mixed course credit values", () => {
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const wishlist = randomWishlist(seed, 4, 2);
+    wishlist.courses = wishlist.courses.map((item, index) => ({
+      ...item, credits: [0, 3, 6, 12][(seed + index) % 4],
+    }));
+    const limits = { semester1Limit: 9, semester2Limit: 12 };
+    const result = selectCoursesForPlan({ ...wishlist, ...limits });
+    const expected = exhaustiveBest({ ...wishlist, ...limits });
+    assert.deepEqual({ score: result.score, count: result.selections.length }, expected, `wishlist seed ${seed}`);
   }
 });

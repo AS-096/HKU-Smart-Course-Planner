@@ -1,6 +1,12 @@
-import { COURSE_CREDITS } from "./smartSelect.js";
+import { COURSE_CREDITS, courseCredits } from "./smartSelect.js";
 
-export function prepareManualRequirement({ id, name, creditsNeeded, courses }, groups) {
+export function manualRequirementCreditStep(courses, coursesByCode) {
+  return courses.length > 0 && courses.every((code) => courseCredits(coursesByCode.get(code)) === 3)
+    ? 3
+    : COURSE_CREDITS;
+}
+
+export function prepareManualRequirement({ id, name, creditsNeeded, courses }, groups, coursesByCode = new Map()) {
   const usedNames = new Set(groups.filter((group) => group.id !== id)
     .map((group) => group.name.trim().toLowerCase()));
   let number = 1;
@@ -8,7 +14,7 @@ export function prepareManualRequirement({ id, name, creditsNeeded, courses }, g
   return {
     id,
     name: name.trim() || `Group ${number}`,
-    creditsNeeded: Math.min(creditsNeeded, courses.length * COURSE_CREDITS),
+    creditsNeeded: Math.min(creditsNeeded, courses.reduce((total, code) => total + courseCredits(coursesByCode.get(code)), 0)),
     courses,
   };
 }

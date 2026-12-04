@@ -1,6 +1,6 @@
 import { useDeferredValue, useId, useMemo, useRef, useState } from "react";
 import { COURSE_CREDITS } from "../utils/smartSelect";
-import { prepareManualRequirement } from "../utils/manualRequirements";
+import { manualRequirementCreditStep, prepareManualRequirement } from "../utils/manualRequirements";
 import CourseDetailsHint from "./CourseDetailsHint";
 import HelpHint from "./HelpHint";
 import VirtualizedOptionList from "./VirtualizedOptionList";
@@ -31,6 +31,7 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
     return inCode || inName;
   }), [courses, normalizedQuery, matchCode, matchName, wishlistOnly, activeCourses]);
   const byCode = useMemo(() => new Map(courses.map((course) => [course.courseCode, course])), [courses]);
+  const creditStep = manualRequirementCreditStep(selected, byCode);
   const editingGroup = editingId ? groups.find((group) => group.id === editingId) : null;
   const showForm = isFormOpen || Boolean(editingId);
 
@@ -85,7 +86,11 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
       setError("Credits needed must be a positive number.");
       return;
     }
-    const group = prepareManualRequirement({ id: editingId, name, creditsNeeded: amount, courses: selected }, groups);
+    const group = prepareManualRequirement({ id: editingId, name, creditsNeeded: amount, courses: selected }, groups, byCode);
+    if (group.creditsNeeded <= 0) {
+      setError("Selected courses must provide credits.");
+      return;
+    }
     onSave(group);
     reset();
     setNotice(group.creditsNeeded < amount ? `Credits reduced to ${group.creditsNeeded} to match the courses in this group.` : "");
@@ -93,7 +98,7 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
 
   function stepCredits(direction) {
     const current = Number(credits);
-    const next = (Number.isFinite(current) ? current : 0) + direction * COURSE_CREDITS;
+    const next = (Number.isFinite(current) ? current : 0) + direction * creditStep;
     if (Number.isFinite(next) && next > 0) setCredits(String(next));
   }
 
@@ -111,7 +116,7 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
           <h2 id="manual-title">Manual Picker</h2>
           <HelpHint label="Manual Picker help" popoverClassName="manual-help-popover">
             <span>Make your own requirement groups, with or without a degree audit.</span>
-            <span>Smart Select counts each course as {COURSE_CREDITS} credits toward one eligible requirement.</span>
+            <span>Smart Select counts each course's credits toward one eligible requirement.</span>
           </HelpHint>
         </div>
         <span className="manual-group-count">{groups.length} {groups.length === 1 ? "group" : "groups"}</span>
@@ -320,10 +325,10 @@ export default function ManualRequirements({ groups, courses, activeCourseCodes,
             </label>
             <span className="smart-select-stepper manual-credit-stepper">
               <button type="button" aria-label="Decrease credits needed"
-                disabled={Number(credits) <= COURSE_CREDITS} onClick={() => stepCredits(-1)}>
+                disabled={Number(credits) <= creditStep} onClick={() => stepCredits(-1)}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
               </button>
-              <input id={creditsId} type="number" min="0" step={COURSE_CREDITS} inputMode="decimal"
+              <input id={creditsId} type="number" min="0" step={creditStep} inputMode="decimal"
                 aria-label="Credits needed"
                 value={credits} onChange={(event) => { setCredits(event.target.value); setError(""); }} />
               <button type="button" aria-label="Increase credits needed" onClick={() => stepCredits(1)}>

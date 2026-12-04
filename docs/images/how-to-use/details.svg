@@ -53,8 +53,8 @@
       <!-- Offered -->
       <text x="0" y="48" font-size="13" font-weight="700" fill="#1F3D32">Offered: <tspan font-weight="400" fill="#4A756E">Semester 2</tspan></text>
 
-      <!-- Satisfaction score -->
-      <text x="0" y="70" font-size="13" font-weight="700" fill="#1F3D32">Satisfaction score: <tspan font-weight="400" fill="#4A756E">92.3/100</tspan></text>
+      <!-- Corequisite -->
+      <text x="0" y="70" font-size="13" font-weight="700" fill="#1F3D32">Corequisite: <tspan font-weight="400" fill="#4A756E">Not available</tspan></text>
 
       <!-- Prerequisites -->
       <text x="0" y="92" font-size="13" font-weight="700" fill="#1F3D32">Prerequisites: <tspan font-weight="400" fill="#4A756E">(COMP2118 or COMP2119)</tspan></text>

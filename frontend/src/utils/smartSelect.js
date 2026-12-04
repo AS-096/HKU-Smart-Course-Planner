@@ -9,8 +9,8 @@ import { subclassConflictsWithBlockedTimes } from "./timeBlocking.js";
  * -----------
  * Row i (1-based) of a wishlist with n courses is worth n - i + 1 points, so the top row is
  * worth the most. A course can only be taken once, its sessions must not overlap another
- * chosen course's sessions in the same semester, and each semester takes at most as many
- * courses as its limit. Smart select returns the feasible set with the highest total score
+ * chosen course's sessions in the same semester, and each semester stays within its credit
+ * limit. Smart select returns the feasible set with the highest total score
  * for the chosen mode; Priority uses this wishlist score directly, while the other modes add
  * the schedule preferences described under "Modes" below.
  *
@@ -87,9 +87,15 @@ const SESSION_WEEKDAYS = {
 // and keeps the best plan found so far.
 const SEARCH_NODE_LIMIT = 200000;
 
-// Every course in the catalog carries the same weight, which is what lets a requirement's
-// remaining credits be compared with the courses planned for it.
 export const COURSE_CREDITS = 6;
+
+export function courseCredits(course) {
+  const credits = course?.credits ?? COURSE_CREDITS;
+  if (typeof credits !== "number" || !Number.isFinite(credits) || credits < 0) {
+    throw new Error(`Invalid credits for course ${course?.courseCode ?? "unknown"}.`);
+  }
+  return credits;
+}
 
 // Schedule terms are scored in the same units as wishlist points, scaled up so idle time can
 // be counted in whole minutes: one wishlist point is 60 units, so one idle hour costs one
@@ -202,6 +208,20 @@ function prerequisiteGroupsOf(course) {
     .filter((group) => group.length > 0);
 }
 
+function corequisiteGroupsOf(course) {
+  const value = course?.corequisite;
+  if (value === null || value === undefined || value === "") return [];
+
+  const groups = typeof value === "string" ? [[value]] : value;
+  if (!Array.isArray(groups) || !groups.every((group) =>
+    Array.isArray(group) && group.length > 0 && group.every((code) =>
+      typeof code === "string" && /^[a-z0-9]+(?:\s+\d{4}(?:fy)?)?$/i.test(code.trim()),
+    ))) {
+    throw new Error(`Invalid corequisite groups for course ${course?.courseCode ?? "unknown"}.`);
+  }
+  return groups.map((group) => group.map(normaliseCourseCode));
+}
+
 // Convert a subclass into the timetable blocks it fills. Sessions on a weekday the
 // timetable does not show, or without a usable "HH:MM" time, are ignored, so a subclass
 // whose sessions are all unusable ends up occupying nothing.
@@ -265,7 +285,7 @@ function buildPlacements(
     const semester = String(subclass.semester ?? "");
     if (semester !== "1" && semester !== "2") continue;
     if (semester === "1" && !semester1Allowed) continue;
-    if (limits[semester] === 0) continue;
+    if (limits[semester] < courseCredits(course)) continue;
     if (subclassConflictsWithBlockedTimes(subclass, blockedTimes)) continue;
 
     const blocks = sessionBlocks(subclass);
@@ -292,12 +312,14 @@ function buildPlacements(
  *   from its own.
  * @param {object[]} [options.blockedTimes] Unavailable times no placed class may overlap.
  * @param {{courseCode: string, subClassId: string}[]} [options.lockedSubclasses] Selected
- *   subclasses that remain fixed and reserve a course slot and any applicable requirement credits.
- * @param {number|string} [options.semester1Limit] Most courses to place in semester 1.
- * @param {number|string} [options.semester2Limit] Most courses to place in semester 2.
+ *   subclasses that remain fixed and reserve semester and applicable requirement credits.
+ * @param {number|string} [options.semester1Limit] Maximum credits in semester 1.
+ * @param {number|string} [options.semester2Limit] Maximum credits in semester 2.
  * @param {boolean} [options.considerPrerequisites] When true, only courses whose
  *   prerequisites are already met are placed; a semester 1 course can meet them for a
  *   semester 2 course.
+ * @param {boolean} [options.considerCorequisites] When true, enforce corequisite groups.
+ * @param {object[]} [options.corequisiteCatalog] Course data used to check reciprocal corequisites.
  * @param {string[]} [options.completedCourses] Course codes finished before the plan, which
  *   satisfy prerequisites up front.
  * @param {"priority"|"balanced"|"compact"} [options.mode] How plans are ranked: "priority"
@@ -323,9 +345,11 @@ export function selectCoursesForPlan({
   subclasses,
   blockedTimes = [],
   lockedSubclasses = [],
-  semester1Limit = 5,
-  semester2Limit = 5,
+  semester1Limit = 30,
+  semester2Limit = 30,
   considerPrerequisites = false,
+  considerCorequisites = false,
+  corequisiteCatalog = [],
   completedCourses = [],
   mode = "priority",
   maxResults = 1,
@@ -337,6 +361,8 @@ export function selectCoursesForPlan({
   const wishlist = Array.isArray(courses) ? courses : [];
   if (wishlist.length === 0) return { selections: [], score: 0, skipped: [], results: [], truncated: false };
 
+  const creditsByCourse = wishlist.map(courseCredits);
+  const minimumCredits = Math.min(...creditsByCourse);
   const limits = {
     "1": toLimit(semester1Limit),
     "2": toLimit(semester2Limit),
@@ -345,6 +371,21 @@ export function selectCoursesForPlan({
   const completedCourseCodes = new Set(
     (Array.isArray(completedCourses) ? completedCourses : []).map(normaliseCourseCode),
   );
+  const corequisiteCourses = new Map(
+    (Array.isArray(corequisiteCatalog) ? corequisiteCatalog : []).map((course) =>
+      [normaliseCourseCode(course.courseCode), course]),
+  );
+  for (const course of wishlist) {
+    const code = normaliseCourseCode(course.courseCode);
+    if (!corequisiteCourses.has(code)) corequisiteCourses.set(code, course);
+  }
+  const corequisiteGroupsByCourse = new Map();
+  function corequisitesFor(code) {
+    if (!corequisiteGroupsByCourse.has(code)) {
+      corequisiteGroupsByCourse.set(code, corequisiteGroupsOf(corequisiteCourses.get(code)));
+    }
+    return corequisiteGroupsByCourse.get(code);
+  }
   const prerequisiteGroupsByCourse = new Map(
     wishlist.map((course) => [
       normaliseCourseCode(course.courseCode),
@@ -424,7 +465,7 @@ export function selectCoursesForPlan({
   const bestPossibleScore = selectionMode === "priority"
     ? suffixSums[0]
     : selectionMode === "compact"
-      ? COMPACT_COURSE_VALUE * Math.min(wishlist.length, limits["1"] + limits["2"])
+      ? COMPACT_COURSE_VALUE * wishlist.length
       : suffixSums[0] * WISHLIST_POINT_SCALE;
 
   // The empty plan is only a fallback; every distinct non-empty plan found is compared here.
@@ -437,16 +478,16 @@ export function selectCoursesForPlan({
   // Credits already credited to each requirement group, so a group is never overshot.
   const usedCredits = new Map();
 
-  function chainHasRoom(chain) {
+  function chainHasRoom(chain, credits) {
     return chain === null || chain.every(
-      (group) => (usedCredits.get(group.id) ?? 0) + COURSE_CREDITS <= group.credits,
+      (group) => (usedCredits.get(group.id) ?? 0) + credits <= group.credits,
     );
   }
 
-  function creditChain(chain, direction) {
+  function creditChain(chain, credits, direction) {
     if (chain === null) return;
     for (const group of chain) {
-      usedCredits.set(group.id, (usedCredits.get(group.id) ?? 0) + direction * COURSE_CREDITS);
+      usedCredits.set(group.id, (usedCredits.get(group.id) ?? 0) + direction * credits);
     }
   }
 
@@ -478,6 +519,22 @@ export function selectCoursesForPlan({
     });
   }
 
+  function corequisitesFulfilled(selections) {
+    if (!considerCorequisites) return true;
+    const semestersByCourse = new Map(selections.map((selection) =>
+      [normaliseCourseCode(selection.courseCode), selection.semester]));
+    return selections.every((selection) => {
+      const code = normaliseCourseCode(selection.courseCode);
+      return corequisitesFor(code).every((group) => group.some((required) => {
+        const semester = semestersByCourse.get(required);
+        if (semester === selection.semester) return true;
+        const reciprocal = corequisitesFor(required).some((alternatives) => alternatives.includes(code));
+        if (reciprocal) return false;
+        return completedCourseCodes.has(required) || (selection.semester === "2" && semester === "1");
+      }));
+    });
+  }
+
   // The number the mode maximises. Priority uses the wishlist score alone; the schedule
   // modes add (or, since both terms are penalties, subtract) the timetable shape.
   function objectiveScore(wishlistScore, selections, schedule) {
@@ -494,6 +551,7 @@ export function selectCoursesForPlan({
   function record(wishlistScore, selections, schedule) {
     if (selections.length === 0) return;
     if (!prerequisitesFulfilled(selections)) return;
+    if (!corequisitesFulfilled(selections)) return;
 
     const score = objectiveScore(wishlistScore, selections, schedule);
     const key = selections.map((selection) => `${selection.courseCode}:${selection.subClassId}`).sort().join("|");
@@ -508,7 +566,7 @@ export function selectCoursesForPlan({
   // Depth-first walk over the wishlist, with the path so far carried in the arguments:
   //   index         - the row being decided
   //   score         - points collected by the rows already placed
-  //   counts        - courses placed per semester, checked against the limits
+  //   counts        - credits placed per semester, checked against the limits
   //   plannedBlocks - timetable blocks already taken up per semester, checked for clashes
   //   selections    - the course/subclass pairs chosen so far, reused as a backtracking stack
   // Requirement credits live in `usedCredits`, which the whole walk shares.
@@ -528,8 +586,9 @@ export function selectCoursesForPlan({
 
     // Branch and bound: the branch can only still gain scores from rows at or after `index`,
     // and at most `spare` of them fit in the semesters' remaining room.
+    const remainingCredits = Math.max(0, limits["1"] - counts["1"]) + Math.max(0, limits["2"] - counts["2"]);
     const spare = Math.min(
-      Math.max(0, limits["1"] - counts["1"]) + Math.max(0, limits["2"] - counts["2"]),
+      minimumCredits > 0 ? Math.floor(remainingCredits / minimumCredits) : wishlist.length - index,
       wishlist.length - index,
     );
     const remainingWishlistScore = suffixSums[index] - suffixSums[index + spare];
@@ -555,25 +614,27 @@ export function selectCoursesForPlan({
     if (maxResults === 1 && worst !== null && bound === worst.score && selections.length >= worst.selections.length) return;
 
     const course = wishlist[index];
+    const credits = creditsByCourse[index];
     for (const option of placements[index]) {
-      if (counts[option.semester] >= limits[option.semester]) continue;
+      if (counts[option.semester] + credits > limits[option.semester]) continue;
       if (clashesWithPlannedBlocks(option.blocks, plannedBlocks[option.semester])) continue;
 
       // A course listed under several requirements is credited to exactly one of them, so
       // which group it fills is another choice the search has to make.
       for (const chain of requirementChains[index]) {
-        if (!chainHasRoom(chain)) continue;
+        if (!chainHasRoom(chain, credits)) continue;
 
         // Take this course through this subclass, then undo it afterwards so the next
         // placement starts from the same state (the classic backtracking push/pop).
-        counts[option.semester] += 1;
+        counts[option.semester] += credits;
         plannedBlocks[option.semester].push(...option.blocks);
         const scheduleEntries = scheduleState
           ? scheduleState.addBlocks(option.semester, option.blocks)
           : null;
-        creditChain(chain, 1);
+        creditChain(chain, credits, 1);
         selections.push({
           courseCode: course.courseCode,
+          credits,
           subClassId: option.subclass.subClassId,
           semester: option.semester,
           subclass: option.subclass,
@@ -583,10 +644,10 @@ export function selectCoursesForPlan({
         search(index + 1, score + scores[index], counts, plannedBlocks, selections);
 
         selections.pop();
-        creditChain(chain, -1);
+        creditChain(chain, credits, -1);
         if (scheduleState) scheduleState.removeBlocks(scheduleEntries);
         plannedBlocks[option.semester].length -= option.blocks.length;
-        counts[option.semester] -= 1;
+        counts[option.semester] -= credits;
 
         // The whole wishlist fits, so no other branch can score higher.
         if (maxResults === 1 && bestResults[0]?.score === bestPossibleScore) return;
@@ -610,6 +671,7 @@ export function selectCoursesForPlan({
     }
 
     const courseIndex = lockedIndices[index];
+    const credits = creditsByCourse[courseIndex];
     const option = placements[courseIndex][0];
     if (!option) {
       if (strictFixed) {
@@ -621,12 +683,12 @@ export function selectCoursesForPlan({
     }
 
     const chains = requirementChains[courseIndex];
-    const fittingChains = chains.filter(chain => chainHasRoom(chain));
+    const fittingChains = chains.filter(chain => chainHasRoom(chain, credits));
     const creditOptions = fittingChains.length > 0 ? fittingChains : strictFixed ? [] : [null];
 
     if (strictFixed && (
       !["1", "2"].includes(option.semester) ||
-      counts[option.semester] >= limits[option.semester] ||
+      counts[option.semester] + credits > limits[option.semester] ||
       option.blocks.length === 0 ||
       subclassConflictsWithBlockedTimes(option.subclass, blockedTimes) ||
       clashesWithPlannedBlocks(option.blocks, plannedBlocks[option.semester])
@@ -639,15 +701,16 @@ export function selectCoursesForPlan({
       return;
     }
 
-    counts[option.semester] = (counts[option.semester] ?? 0) + 1;
+    counts[option.semester] = (counts[option.semester] ?? 0) + credits;
     plannedBlocks[option.semester]?.push(...option.blocks);
     const scheduleEntries = scheduleState
       ? scheduleState.addBlocks(option.semester, option.blocks)
       : null;
     for (const chain of creditOptions) {
-      creditChain(chain, 1);
+      creditChain(chain, credits, 1);
       selections.push({
         courseCode: wishlist[courseIndex].courseCode,
+        credits,
         subClassId: option.subclass.subClassId,
         semester: option.semester,
         subclass: option.subclass,
@@ -663,17 +726,20 @@ export function selectCoursesForPlan({
       );
 
       selections.pop();
-      creditChain(chain, -1);
+      creditChain(chain, credits, -1);
     }
     if (scheduleState) scheduleState.removeBlocks(scheduleEntries);
     if (plannedBlocks[option.semester]) {
       plannedBlocks[option.semester].length -= option.blocks.length;
     }
-    counts[option.semester] -= 1;
+    counts[option.semester] -= credits;
   }
 
   // An empty plan is the fallback, which is also the answer when nothing fits at all.
   placeLocked(0, 0, { "1": 0, "2": 0 }, { "1": [], "2": [] }, []);
+  if (considerCorequisites && lockedIndices.length > 0 && bestResults.length === 0 && !fixedError && !truncated) {
+    fixedError = "Fixed subclasses have unsatisfied corequisites.";
+  }
 
   const results = bestResults.map((result) => ({
     selections: [...result.selections].sort(
