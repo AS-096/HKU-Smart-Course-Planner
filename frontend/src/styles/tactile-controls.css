@@ -1,0 +1,148 @@
+/* Shared interactive control primitives and universal button/list-row press feedback. */
+button {
+  touch-action: manipulation;
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+button:active:not(:disabled),
+.site-footer-link:active {
+  transform: scale(0.92);
+  transition-duration: 30ms;
+}
+
+button[data-tactile="button"]:not(:disabled),
+.site-footer-link[data-tactile="button"] {
+  animation: tactile-tap 320ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes tactile-tap {
+  0%,
+  22% {
+    transform: scale(0.92);
+  }
+  68% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Unified tactile press & rebound for picker panel lists and manual picker search list. */
+.subclass-picker .subclass-option:not(.course-option-unoffered),
+.manual-course-results label {
+  touch-action: manipulation;
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.manual-course-results label:active {
+  transform: scale(0.975);
+  transition-duration: 30ms;
+  box-shadow: var(--shadow-press);
+}
+
+.subclass-picker .subclass-option[data-tactile="row"]:not(.course-option-unoffered),
+.manual-course-results label[data-tactile="row"] {
+  animation: tactile-row-tap 320ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes tactile-row-tap {
+  0%,
+  22% {
+    transform: scale(0.975);
+  }
+  68% {
+    transform: scale(1.008);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Keep sliding/drag/resize controls free of scale press transforms. */
+.picker-tabs button:active:not(:disabled),
+.semester-toggle button:active:not(:disabled),
+.wishlist-drag-handle:active:not(:disabled),
+.floating-timetable-resize:active:not(:disabled) {
+  transform: none;
+  animation: none;
+}
+
+.panel-close-button {
+  display: grid;
+  box-sizing: border-box;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel-close-button svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel-close-button:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    color: var(--brand-color);
+  }
+}
+
+.panel-close-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Spring pop when favoriting a subclass. */
+.subclass-heart[aria-pressed="true"] svg {
+  animation: tactile-heart-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tactile-heart-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.26);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  button:active:not(:disabled),
+  button[data-tactile="button"]:not(:disabled),
+  .site-footer-link:active,
+  .site-footer-link[data-tactile="button"],
+  .subclass-picker .subclass-option:not(.course-option-unoffered),
+  .manual-course-results label,
+  .subclass-picker .subclass-option[data-tactile="row"]:not(.course-option-unoffered),
+  .manual-course-results label[data-tactile="row"] {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .subclass-heart[aria-pressed="true"] svg {
+    animation: none;
+  }
+}

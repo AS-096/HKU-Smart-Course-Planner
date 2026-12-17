@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import PickerPanel from "./components/PickerPanel";
 import PickerWizard from "./components/PickerWizard";
 import ManualRequirements from "./components/ManualRequirements";
+import { useTheme } from "./hooks/useTheme";
 import staticCatalog from "./data/courses.json";
 import subclassesToTimetableCourses from "./utils/subclassesToTimetableCourses";
 import { addAuditCourses } from "./utils/auditSelections";
@@ -34,7 +35,12 @@ import {
 
 function loadPlannerState() {
   try {
-    return { ...readPlannerState(window.localStorage), error: "" };
+    const state = readPlannerState(window.localStorage);
+    return {
+      ...state,
+      courseChoices: refreshCatalogChoices(state.courseChoices, staticCatalog, false),
+      error: "",
+    };
   } catch (error) {
     console.error("Failed to load course selections:", error);
     return {
@@ -54,6 +60,7 @@ function loadSchoolDates() {
 }
 
 function App() {
+  const { theme, toggleTheme } = useTheme();
   const [initialPlannerState] = useState(loadPlannerState);
   const [schoolDatesState, setSchoolDatesState] = useState(loadSchoolDates);
   const [courseChoices, setCourseChoices] = useState(initialPlannerState.courseChoices);
@@ -626,7 +633,12 @@ function App() {
 
   return (
     <>
-      <Navbar semester={semester} onSemesterChange={handleSemesterChange} />
+      <Navbar
+        semester={semester}
+        onSemesterChange={handleSemesterChange}
+        theme={theme}
+        onThemeToggle={toggleTheme}
+      />
       <main className="app-shell" id="top">
         {timetableNotice && <p role="status">{timetableNotice}</p>}
         {plannerStorageError && (

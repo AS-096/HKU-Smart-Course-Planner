@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import describeSessions from "../utils/sessionLabel";
 import TimeBlockingDialog from "./TimeBlockingDialog";
 import Timetable from "./Timetable";
+import CloseButton from "./CloseButton";
 
 const RESIZE_HANDLE_OVERHANG = 8;
 
@@ -195,18 +196,11 @@ function FloatingTimetablePreview({
         >
           S{activeSemester}
         </button>
-        <button type="button" className="panel-close-button floating-timetable-close" onClick={onClose} aria-label="Close timetable preview">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
+        <CloseButton
+          className="floating-timetable-close"
+          onClick={onClose}
+          ariaLabel="Close timetable preview"
+        />
       </div>
       {subclass && (
         <p className="visually-hidden">

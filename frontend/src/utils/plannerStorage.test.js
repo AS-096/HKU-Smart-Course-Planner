@@ -24,25 +24,68 @@ test("defaults when there are no saved selections or blocked times", () => {
   assert.equal(readBlockedTimes(storage), null);
 });
 
-test("round-trips choices, wishlisted and selected subclasses, locks and wishlist order", () => {
+test("round-trips compact choices, wishlisted and selected subclasses, locks and wishlist order", () => {
   const storage = createStorage();
   const selections = {
     courseChoices: [
-      { courseCode: "COMP1001", inPlan: true, requirementOptions: [{ id: "major" }] },
+      {
+        courseCode: "COMP1001",
+        courseName: "Intro",
+        credits: 6,
+        inPlan: true,
+        requirementOptions: [{ id: "major" }],
+      },
       { courseCode: "COMP1002", inPlan: false, fromAudit: true },
     ],
-    selectedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", sessions: [] }],
-    wishlistedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", sessions: [], smartSelectAdded: true }],
+    selectedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", semester: "1", classCode: "A", sessions: [{ day: "Monday" }] }],
+    wishlistedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", semester: "1", classCode: "A", sessions: [{ day: "Monday" }], smartSelectAdded: true }],
     lockedCourseCodes: new Set(["COMP1001"]),
     completedCourseCodes: ["COMP1000"],
     manualRequirements: [{ id: "manual-1", name: "Electives", creditsNeeded: 12, courses: ["COMP1001"] }],
     auditRequirements: null,
   };
   writePlannerState(storage, selections);
+  const stored = JSON.parse(storage.getItem(PLANNER_STATE_STORAGE_KEY));
+  assert.equal(stored.version, 2);
+  assert.equal(stored.courseChoices[0].courseName, undefined);
+  assert.equal(stored.selectedSubclasses[0].sessions, undefined);
   assert.deepEqual(readPlannerState(storage), {
-    ...selections,
+    courseChoices: [
+      { courseCode: "COMP1001", inPlan: true, requirementOptions: [{ id: "major" }] },
+      { courseCode: "COMP1002", inPlan: false, fromAudit: true },
+    ],
+    selectedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", semester: "1", classCode: "A" }],
+    wishlistedSubclasses: [{ subClassId: 123, courseCode: "COMP1001", semester: "1", classCode: "A", smartSelectAdded: true }],
     lockedCourseCodes: ["COMP1001"],
+    completedCourseCodes: ["COMP1000"],
+    manualRequirements: [{ id: "manual-1", name: "Electives", creditsNeeded: 12, courses: ["COMP1001"] }],
+    auditRequirements: null,
   });
+});
+
+test("migrates legacy v1 localStorage format to compact v2 in place", () => {
+  const storage = createStorage();
+  storage.setItem(PLANNER_STATE_STORAGE_KEY, JSON.stringify({
+    courseChoices: [{ courseCode: "COMP2119", courseName: "Data Structures", credits: 6, inPlan: true }],
+    selectedSubclasses: [{ subClassId: 456, courseCode: "COMP2119", semester: 2, classCode: "B", sessions: [{ day: "Tuesday" }] }],
+    wishlistedSubclasses: [{ subClassId: 456, courseCode: "COMP2119", sessions: [{ day: "Tuesday" }] }],
+    lockedCourseCodes: ["COMP2119"],
+  }));
+
+  const migrated = readPlannerState(storage);
+  assert.deepEqual(migrated, {
+    courseChoices: [{ courseCode: "COMP2119", inPlan: true }],
+    selectedSubclasses: [{ subClassId: 456, courseCode: "COMP2119", semester: "2", classCode: "B" }],
+    wishlistedSubclasses: [{ subClassId: 456, courseCode: "COMP2119" }],
+    lockedCourseCodes: ["COMP2119"],
+    completedCourseCodes: [],
+    manualRequirements: [],
+    auditRequirements: null,
+  });
+  const saved = JSON.parse(storage.getItem(PLANNER_STATE_STORAGE_KEY));
+  assert.equal(saved.version, 2);
+  assert.equal(saved.courseChoices[0].courseName, undefined);
+  assert.equal(saved.selectedSubclasses[0].sessions, undefined);
 });
 
 test("defaults missing completed courses to an empty list", () => {

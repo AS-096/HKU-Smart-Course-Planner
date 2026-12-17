@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import CloseButton from "./CloseButton";
 import { blockPlacement, timeSlots, weekdays } from "../utils/timetableLayout";
 import { filterBlockedTimesForExport } from "../utils/timeBlocking";
 import { createTimetableIcs } from "../utils/calendarExport";
@@ -285,16 +286,7 @@ function TimetableExportButton({ courses, blockedTimes = [], semester, schoolDat
           <div className="time-block-dialog-form">
             <div className="time-block-dialog-heading">
               <h2 id="export-dialog-title">Export Timetable</h2>
-              <button 
-                type="button" 
-                className="panel-close-button time-block-close" 
-                onClick={() => setShowDialog(false)} 
-                aria-label="Close"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-              </button>
+              <CloseButton className="time-block-close" onClick={() => setShowDialog(false)} />
             </div>
             
             <p className="time-block-dialog-notice" style={{ margin: "0.25rem 0 1rem" }}>

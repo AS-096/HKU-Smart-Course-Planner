@@ -1,6 +1,10 @@
 import SemesterToggle from "./SemesterToggle";
+import { MoonIcon, SunIcon } from "./Icons";
 
-function Navbar({ semester, onSemesterChange }) {
+function Navbar({ semester, onSemesterChange, theme = "light", onThemeToggle }) {
+  const isDark = theme === "dark";
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
@@ -9,7 +13,21 @@ function Navbar({ semester, onSemesterChange }) {
             <span>Course Planner</span>
           </a>
         </div>
-        <SemesterToggle semester={semester} onChange={onSemesterChange} />
+        <div className="site-nav-controls">
+          <SemesterToggle semester={semester} onChange={onSemesterChange} />
+          {onThemeToggle && (
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={onThemeToggle}
+              aria-label={label}
+              aria-pressed={isDark}
+              title={label}
+            >
+              {isDark ? <SunIcon /> : <MoonIcon />}
+            </button>
+          )}
+        </div>
       </nav>
     </header>
   );

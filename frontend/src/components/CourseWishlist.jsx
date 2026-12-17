@@ -501,7 +501,7 @@ function CourseWishlist({
             />
           )}
         </div>
-        <p className="wishlist-visually-hidden" role="status">
+        <p className="visually-hidden" role="status">
           {reorderMessage}
         </p>
         {draggedCourse && (

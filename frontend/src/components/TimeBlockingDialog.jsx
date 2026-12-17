@@ -4,6 +4,7 @@ import { WEEKDAYS } from "../utils/timeBlocking";
 import { timeSlots, timetableEndMinutes } from "../utils/timetableLayout";
 import { timeToMinutes } from "../utils/time";
 import HelpHint from "./HelpHint";
+import CloseButton from "./CloseButton";
 
 function clockTime(minutes) {
   const hour = Math.floor(minutes / 60);
@@ -28,10 +29,10 @@ function TimePicker({ label, value, options, onChange }) {
 
   return (
     <div className="time-block-time-picker" role="group" aria-label={label}>
-      <span className="time-block-visually-hidden">{label}</span>
+      <span className="visually-hidden">{label}</span>
       <div className="time-block-time-selects">
         <label>
-          <span className="time-block-visually-hidden">{label} hour</span>
+          <span className="visually-hidden">{label} hour</span>
           <select
             aria-label={`${label} hour`}
             value={hour}
@@ -42,7 +43,7 @@ function TimePicker({ label, value, options, onChange }) {
         </label>
         <span className="time-block-time-separator">:</span>
         <label>
-          <span className="time-block-visually-hidden">{label} minute</span>
+          <span className="visually-hidden">{label} minute</span>
           <select
             aria-label={`${label} minute`}
             value={minute}
@@ -144,23 +145,12 @@ function TimeBlockingDialog({
               </HelpHint>
             </div>
           </div>
-          <button type="button" className="panel-close-button time-block-close" onClick={onClose} aria-label="Close">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
+          <CloseButton className="time-block-close" onClick={onClose} />
         </div>
 
         <div className="time-block-dialog-fields">
           <label className="time-block-name-field">
-            <span className="time-block-visually-hidden">Name</span>
+            <span className="visually-hidden">Name</span>
             <input
               autoFocus
               aria-label="Name"
@@ -231,7 +221,7 @@ function TimeBlockingDialog({
             />
           </div>
           <label className="time-block-description">
-            <span className="time-block-visually-hidden">Short description</span>
+            <span className="visually-hidden">Short description</span>
             <textarea
               placeholder="Add a short description..."
               value={description}

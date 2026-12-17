@@ -142,18 +142,11 @@ export function parseTimetableRows(rows) {
 
 export async function parseTimetableFile(file) {
   if (!/\.xlsx$/i.test(file.name)) throw new Error("Please choose an .xlsx timetable.");
-  const { default: ExcelJS } = await import("exceljs/dist/exceljs.min.js");
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(await file.arrayBuffer());
-  const worksheet = workbook.getWorksheet("timetable") || workbook.worksheets[0];
-  if (!worksheet) throw new Error("The workbook contains no worksheets.");
-  const rows = [];
-  worksheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
-    const cells = [];
-    for (let column = 1; column <= row.cellCount; column++) cells.push(row.getCell(column).value);
-    rows[rowNumber - 1] = cells;
-  });
-  return parseTimetableRows(rows);
+  const { default: readExcelFile } = await import("read-excel-file/universal");
+  const sheets = await readExcelFile(await file.arrayBuffer());
+  if (!sheets.length) throw new Error("The workbook contains no worksheets.");
+  const selected = sheets.find((entry) => entry.sheet === "timetable") ?? sheets[0];
+  return parseTimetableRows(selected.data);
 }
 
 export function mergeTimetable(catalog, timetable) {

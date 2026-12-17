@@ -11,16 +11,16 @@
   }
 
   .subclass-picker .subclass-option:not(.course-option-unoffered):not(.subclass-option-other) {
-    background: #fff;
+    background: var(--surface);
   }
 
   .subclass-picker .subclass-option.subclass-option-other {
-    background: #f5f5f5;
+    background: var(--surface-muted);
   }
 
   .subclass-picker .subclass-option.subclass-option-clash:not(.course-option-unoffered) {
-    border-color: rgba(178, 42, 36, 0.5);
-    background: #ffe4e1;
+    border-color: var(--danger-border-strong);
+    background: var(--danger-background);
   }
 
 }
@@ -28,7 +28,7 @@
 @media (prefers-reduced-transparency: reduce) {
 
   .picker-icon-toggle {
-    background: #e8f2eb;
+    background: var(--action-background);
   }
 
   .subclass-picker,
@@ -44,16 +44,16 @@
   }
 
   .subclass-picker .subclass-option:not(.course-option-unoffered):not(.subclass-option-other) {
-    background: #fff;
+    background: var(--surface);
   }
 
   .subclass-picker .subclass-option.subclass-option-other {
-    background: #f5f5f5;
+    background: var(--surface-muted);
   }
 
   .subclass-picker .subclass-option.subclass-option-clash:not(.course-option-unoffered) {
-    border-color: rgba(178, 42, 36, 0.5);
-    background: #ffe4e1;
+    border-color: var(--danger-border-strong);
+    background: var(--danger-background);
   }
 
 }
@@ -132,7 +132,7 @@
     background: var(--surface);
     font: inherit;
     cursor: pointer;
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 100ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
 
   .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-preview-button svg {
@@ -161,8 +161,7 @@
   }
 
   .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-option > .subclass-preview-button:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: inset 0 2px 4px rgba(20, 54, 43, 0.25);
+    box-shadow: var(--shadow-press);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -177,7 +176,7 @@
   }
 
   .subclass-picker:not(.course-picker):not(.course-wishlist) .subclass-preview-button:focus-visible {
-    outline: 3px solid #79b8e2;
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
