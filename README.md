@@ -1,21 +1,6 @@
 # HKU Smart Course Planner
 This planner is forked from group project of PG10 of 26-27 COMP3322 1A.
 
-
-## Build & Run
-
-The frontend is built as a static production bundle and served by Nginx. No backend, database, or `.env` file is required.
-
-```
-docker compose up --build -d
-```
-
-## Stop
-
-```
-docker compose down
-```
-
 For local development, run `npm install` and `npm run dev` in `frontend`. Maintain the static course catalog in `frontend/src/data/courses.json`; timetable offerings and sessions are supplied by the user's Excel import.
 
 ## GitHub Pages
